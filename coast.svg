@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" fill="none">
+<title>Jiyu the beaver, a pencil and the Coast Mountains</title>
+<defs>
+  <g id="fir">
+    <path d="M0-4V-133" stroke="#274f4b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-37-16Q-5-14 0-21Q12-13 38-15L15-55L30-52L9-91L21-86L1-146L-24-85L-11-88L-30-52L-15-56Z" fill="currentColor"/>
+    <path d="M0-39V-108M-13-55L0-47L10-54M0-75L8-81" stroke="#163f44" stroke-width="4" opacity=".32" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="flower"><path d="M0 6V19" stroke="#36846a" stroke-width="3"/><path d="M0-6C-6-19-14-6-6-2C-20 1-10 13-3 6Q0 20 5 6C16 13 19 0 6-2Q14-14 0-6" fill="#fffde9"/><circle fill="#ffb941" r="4.3"/></g>
+</defs>
+<circle cx="530" cy="94" r="79" fill="#ffcc50"/>
+<path d="M566 63h153C712 51 700 47 681 49c-5-33-57-32-65-4-18-6-42-1-50 18Zm-429 7h126q-7-15-31-13c-11-23-44-29-57-3q-26-2-38 16Z" fill="#fff" opacity=".88"/>
+<path d="M13 218L194 90Q202 85 208 90L258 124L355 35L509 176L606 98L720 189V236H13Z" fill="#8ec2c4"/>
+<path d="M135 132L194 90Q202 85 208 90L247 117L226 113L213 119L196 108L178 126L165 122ZM279 106L355 35L439 112L399 92L378 98L354 76L325 106L320 92Z" fill="#f6fbf7"/>
+<path d="M390 205L526 81Q531 76 538 80L627 156L720 107V225Z" fill="#649ea4"/>
+<path d="M459 142L526 81Q531 76 538 80L596 129L570 121L566 132L536 111L509 129L506 118Z" fill="#f4fcf8"/>
+<path d="M0 224q109-55 173-65c77-11 127 47 169 49l35 20H0Zm418-14q49-44 97-43c66 1 139-38 205-63v124H391Z" fill="#519984"/>
+<path d="M12 208q343-23 708 0v82H0Z" fill="#8dd3d3"/>
+<path d="M123 221h71m23 0h25m304-7h82m-75 10h42m-4 12h61m-531 0h47" stroke="#c8f3ea" stroke-width="4" stroke-linecap="round"/>
+<path d="M620 226h80l-24-18-15-8-9 10z" fill="#427d65"/>
+<g color="#408f77">
+  <use href="#fir" transform="translate(135 210) scale(.36)"/><use href="#fir" transform="translate(163 207) scale(.53)"/>
+  <use href="#fir" transform="translate(185 209) scale(.33)"/><use href="#fir" transform="translate(219 207) scale(.25)"/>
+  <use href="#fir" transform="translate(668 209) scale(.72)"/><use href="#fir" transform="translate(611 199) scale(.48)"/>
+  <use href="#fir" transform="translate(578 202) scale(.37)"/>
+</g>
+<g color="#236b5b">
+  <use href="#fir" transform="translate(127 226) scale(.78)"/><use href="#fir" transform="translate(96 226) scale(.5)"/>
+  <use href="#fir" transform="translate(695 253) scale(1.35)"/><use href="#fir" transform="translate(634 253) scale(.82)"/>
+</g>
+<path d="M0 258Q160 227 265 246Q351 203 519 239Q637 203 720 233V290H0Z" fill="#84c889"/>
+<path d="M123 290Q261 228 478 249Q571 249 720 268V290Z" fill="#b8df96"/>
+<path d="M470 38q6-3 14 3 1-8 10-10m-243 6q11-4 19 4 5-16 18-14" stroke="#427b82" stroke-width="3.6" stroke-linecap="round"/>
+<ellipse cx="391" cy="259" rx="150" ry="12" fill="#579d65" opacity=".58"/>
+<!-- Tail, feet and field jacket -->
+<g stroke="#372928" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M338 246C233 288 177 212 225 178C258 156 307 187 338 246Z" fill="#764a3d"/>
+  <path d="M228 216L248 188M243 237L274 195M273 244L295 211M265 239L233 199M288 238L250 190" stroke="#4c322d" stroke-width="4"/>
+  <path d="M310 246C305 179 344 153 385 153Q460 156 469 242Q395 271 310 246Z" fill="#ce813e"/>
+  <path d="M344 248Q336 186 390 186Q439 184 444 245Q414 265 344 248Z" fill="#ffe2ae" stroke="none"/>
+  <path d="M329 231q-28-20-38 6t51 20q12-3-13-26Zm112 3q27-24 39 3t-50 21q-12-1 11-24Z" fill="#b76836"/>
+  <path d="M305 241l-4 8m12-6-4 10m57-61-22 33 27 8 20-40" fill="#e64d32" stroke-width="4"/>
+  <path d="M462 241l4 9m-12-6 4 9" stroke-width="4"/>
+  <path d="M314 159Q380 179 450 150L458 178Q437 205 349 196Q301 192 314 159Z" fill="#fa643c"/>
+  <path d="M389 182q43-2 57-13" stroke="#bd402b" stroke-width="4"/>
+</g>
+<!-- Pencil -->
+<g transform="translate(479 160) rotate(26)" stroke="#372928" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="-18" y="-69" width="36" height="153" rx="7" fill="#ffbb35"/>
+  <path d="M0-69V67" stroke="#ffe876" stroke-width="10"/>
+  <path d="M-18-67L0-115L18-67L9-58L0-67L-9-58Z" fill="#ffebc2"/>
+  <path d="M-6-98L0-115L6-98Z" fill="#372928"/>
+  <path d="M-18 75h36v17q0 8-8 8h-20q-8 0-8-8Z" fill="#fc7564"/>
+  <rect x="-20" y="62" rx="3" width="40" height="19" fill="#abd1dc"/>
+</g>
+<!-- Jiyu -->
+<g transform="translate(298 11) rotate(-6 82 86) scale(1.37)" stroke="#372928" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M22 54C-7 23 27 6 45 30M106 54c29-31-5-48-23-24" fill="#c07941"/>
+  <path d="M23 55Q30 19 64 21q34-2 41 34c32 39 2 61-41 61S-9 94 23 55Z" fill="#df9856"/>
+  <path d="M54 26Q51 11 40 15Q44 23 43 28M74 25Q67 9 56 10Q54 15 61 24" fill="#df9856"/>
+  <path d="M55 82h18v14q0 4-5 4h-8q-5 0-5-4Z" fill="white" stroke-width="3.4"/>
+  <path d="M64 87v11" stroke-width="2"/>
+  <circle cx="28" cy="79" r="7" stroke="none" fill="#f0834b"/><circle cx="100" cy="79" r="7" stroke="none" fill="#f0834b"/>
+  <g fill="#372928" stroke="none"><ellipse cx="41" cy="58" rx="5" ry="7"/><ellipse cx="87" cy="58" rx="5" ry="7"/></g>
+  <path d="M64 68c-26-10-34 13-19 19q12 5 19-5 7 10 19 5c15-6 7-29-19-19Z" fill="#fff1ca" stroke-width="3.3"/>
+  <path d="M54 68q10-8 20 0c1 7-6 10-10 10s-11-3-10-10Z" fill="#372928" stroke-width="1.5"/><path d="M64 78v5" stroke-width="3.2"/>
+  <path d="M19 90l-9 1m12 4-8 4m93-9 10 2m-12 3 8 5" stroke-width="2.2"/>
+</g>
+<g stroke="#372928" stroke-width="5.4" fill="#df9856" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M326 183c-25 6-32 37-5 42c21 3 34-15 23-30"/>
+  <path d="M449 188c21-15 33-15 38 1c6 19-21 36-49 26"/>
+  <path d="M469 184l6-1m-2 8 6-1m-144 15 3-3m-2 11 4-4" stroke-width="3"/>
+</g>
+<use href="#flower" transform="translate(186 246) scale(.85)"/>
+<use href="#flower" transform="translate(558 249)"/>
+<use href="#flower" transform="translate(582 242) scale(.72)"/>
+<path d="M203 270l-3-10m11 9 6-8m382 6 3-10m5 11 6-8m57 18-1-7m5 9 5-6" stroke="#56a671" stroke-width="4" stroke-linecap="round"/>
+<defs>
+ <linearGradient id="haze"><stop stop-color="#d4f2f3"/><stop offset=".42" stop-color="#d4f2f3" stop-opacity="0"/></linearGradient>
+</defs><path fill="url(#haze)" d="M0 0H720V290H0Z"/>
+</svg>

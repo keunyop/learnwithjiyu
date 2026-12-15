@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf7">
+  <title>Learn with Jiyu | K–7 worksheets for Metro Vancouver</title>
+  <meta name="description" content="Choose a grade and a skill. Practise BC math and English online or print a worksheet with a separate answer key. English, 한국어, 日本語, 中文.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="jiyu.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="content.js"></script>
+  <script defer src="strings.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="screen">
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./" id="home"><img src="jiyu.svg" width="46" height="46" alt="">Learn with <b>Jiyu</b></a>
+        <div class="locale">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/>
+          </svg>
+          <select id="language" aria-label="Language">
+            <option value="en" lang="en">English</option>
+            <option value="ko" lang="ko">한국어</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="zh" lang="zh-Hans">简体中文</option>
+          </select>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <h1>Practise with Jiyu</h1>
+      <p>Metro Vancouver, BC · K–7</p>
+      <noscript>Turn on JavaScript to choose a worksheet.</noscript>
+    </main>
+    <footer class="wrap" id="footer"></footer>
+    <p class="sr" id="notice" role="status"></p>
+  </div>
+  <div id="paper"></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

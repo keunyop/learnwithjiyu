@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Learn with Jiyu · BC Grade 5 Math</title>
+<style>
+:root{--ink:#162e2c;--slate:#48615d;--teal:#006455;--green:#d6eee3;--line:#b6c9c1;--paper:#fcfbf4;--warm:#ffc553;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:Arial,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select,label{cursor:pointer}button,select{background:white;border-radius:9px;border:1px solid var(--line);padding:10px 13px;min-height:44px;font-weight:600}button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,.pick:has(input:focus-visible){outline:3px solid #bb4a00;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.57}
+[hidden],html[lang=ko] .en,html[lang=en] .ko{display:none!important}
+.rail,main{max-width:1140px;margin:auto;padding-inline:28px}
+.rail,.wordmark,.tools,.view,.pick,.tag,.topline,.bottom,.entry,.action,.selection{display:flex;align-items:center}
+.rail{height:78px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.wordmark{gap:10px;font-family:Georgia,serif;font-size:26px;letter-spacing:-1px;font-weight:700}
+.wordmark svg{width:40px;height:40px}
+.tools{gap:18px}.tools button{background:transparent;border:0;padding-inline:5px}.caption{font-size:12px;text-transform:uppercase;font-weight:bold;letter-spacing:1.5px;color:var(--teal)}
+main{display:grid;grid-template-columns:minmax(322px,37%) minmax(0,1fr);gap:50px;margin:30px auto 56px}
+h1{font-size:clamp(25px,2.8vw,34px);letter-spacing:-1.4px;line-height:1.27;margin:5px 0 12px}
+.lead{font-size:15px;line-height:1.63;margin:0;color:var(--slate)}
+.selection{margin:23px 0 6px;gap:10px;align-items:flex-start}.selection>label{flex:1;min-width:0}.selection>div{flex-shrink:0}
+.selection b,legend{display:block;margin:0 0 7px;padding:0;font-size:14px;font-weight:700}
+select,.grade{width:100%;border-radius:8px;background:white;height:46px;text-overflow:ellipsis}
+.grade{display:flex;align-items:center;border:1px solid var(--line);font-weight:600;padding:0 12px;background:#f2f3eb}
+.hint{font-size:13px;color:var(--slate);line-height:1.55;margin:6px 0 0}
+#context{min-height:2.9em}
+fieldset{padding:0;margin:14px 0 15px;border:0;min-width:0}
+.pick{position:relative;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin:0 0 8px;background:white;min-height:68px}
+.pick:has(:checked){background:#e4f4eb;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.pick:hover{border-color:var(--teal)}
+.pick input{flex:0 0 auto;height:18px;width:18px;margin:0}
+.pick span{font-size:14px;font-weight:bold;line-height:1.23}
+.pick small{display:block;font-size:12px;font-weight:400;margin-top:3px;color:var(--slate)}
+.pick em{margin-left:auto;font:600 18px Georgia,serif;text-align:right;white-space:nowrap}
+.pick svg{margin-left:auto;width:78px}
+.action{gap:8px;margin-top:15px}.action button{display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:-.3px}
+.action button svg{width:19px;flex-shrink:0}.action .prime{flex:1;background:var(--teal);color:white;border-color:var(--teal)}.action .prime:enabled:hover{background:#004f42}
+.check{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px}.check input{margin:0;width:17px;height:17px}
+details{margin-top:16px;padding-top:14px;font-size:13px;border-top:1px solid var(--line);color:var(--slate)}
+summary{cursor:pointer;font-weight:bold}details p{margin:6px 0}
+details code{font:12px/1.55 monospace;overflow-wrap:anywhere}
+#stage{min-width:0;position:relative}
+.view{gap:6px;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.tabs{display:inline-flex;gap:1px;padding:3px;border-radius:10px;background:#e4e9df}
+.tabs button{border:none;background:none;font-size:13px;min-height:37px;padding:5px 13px;border-radius:7px}
+.tabs [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0f3f3a18}
+.tag{color:var(--slate);font-size:13px;gap:6px}
+.tag::before{content:"";display:block;height:8px;width:8px;border-radius:50%;background:#c07819}
+#stage.ready .tag::before{background:var(--teal)}
+#shell{border:1px solid #dce3d8;box-shadow:0 12px 35px #1b393016;background:white;container-type:inline-size}
+#shell:focus-visible{outline:2px solid var(--teal)}
+#practice{background:#ffefc9;padding:15px 17px;margin:0 0 13px;border-radius:9px;font-size:14px}
+#practice strong{display:block;margin-bottom:6px}#practice select{max-width:100%;width:100%;height:auto;min-height:42px;font-size:14px}
+#followup{font-size:16px;line-height:1.43;margin-top:6px}#followup:empty{margin:0}
+#followup button{font-size:14px;min-height:40px;margin:10px 5px 4px 0}#followup .visual{max-width:260px}
+#repeatAnswer{margin:8px 0 3px}
+#status{font-size:13px;color:var(--slate);min-height:1em}
+.page{position:relative;display:flex;flex-direction:column;aspect-ratio:8.5 / 11;padding:6.1% 6.35% 5.1%;font-size:2.11cqw;line-height:1.34;font-family:Arial,"Malgun Gothic","Noto Sans CJK KR",sans-serif;color:#152d2b;background:white;word-break:normal;overflow-wrap:normal}
+.page h2,.page h3,.page p{margin:0}
+.topline,.bottom{justify-content:space-between}
+.topline{font-size:.74em;letter-spacing:.13em;font-weight:bold;text-transform:uppercase;color:#195e53}
+.topline .mark{display:flex;align-items:center;gap:.58em;font-size:1.07em}
+.topline svg{width:2.1em;height:2.1em}
+.page h2{font:bold 2.28em/1.17 Georgia,"Times New Roman",serif;margin:.35em 0 .2em;letter-spacing:-.04em}
+.subline{display:flex;justify-content:space-between;font-size:.93em;color:#3c5652;padding-bottom:.98em;border-bottom:2px solid #204d47}
+.page h3{display:flex;align-items:center;gap:.6em;font-size:.93em;line-height:1.2;margin:1.18em 0 .75em;color:#173d37}
+.page h3 span{font:700 .88em/1 Arial,sans-serif;letter-spacing:.07em;color:#005a51;border-right:.18em solid #559287;padding:.2em .63em .2em 0}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 1.5em}.q{display:grid;grid-template-columns:1.56em 1fr;gap:.5em;align-items:start}
+.num{display:inline-grid;place-items:center;width:1.62em;height:1.62em;border:1px solid #53867c;border-radius:100%;font-size:.92em;font-weight:bold;color:#153e35}
+.qbody{font-size:1em;line-height:1.33}
+.visual{display:block;width:100%;height:4.36em;margin:.45em 0 .32em}
+.svgwords{font:bold 16px Arial,sans-serif;fill:#153e35}
+.model{display:flex;flex-direction:column;justify-content:space-between;min-height:9.7em}
+.workline{display:block;width:100%;height:1.36em;border-bottom:1px solid #829c97}
+.arithmetic .q{min-height:5.4em;border-bottom:1px dotted #8ba6a0;padding:.6em 0 .35em}
+.arithmetic .q:nth-child(n+3){padding-top:.92em}
+.math{font:bold 1.47em/1.05 Georgia,serif;letter-spacing:.01em;display:flex;align-items:center;gap:.6em}
+.frac{display:inline-flex;flex-direction:column;text-align:center;align-items:stretch;min-width:1.24em;font-variant-numeric:tabular-nums}
+.frac>span{padding:0 .19em}.frac>span:first-child{border-bottom:.07em solid currentColor;padding-bottom:.09em;margin-bottom:.03em}
+.blank{display:inline-block;vertical-align:middle;min-width:1.45em;min-height:1em;border:1px solid #375f59;border-radius:.13em}
+.math>.blank{min-width:3em}
+.long .workline{height:1.85em}.long .q+.q{margin-top:1.08em}
+.bottom{position:absolute;bottom:4.28%;left:6.35%;right:6.35%;color:#48615d;border-top:1px solid #7e9e98;padding-top:.85em;font-size:.79em;letter-spacing:.02em}
+.checktable{display:grid;grid-template-columns:1.7em 6em minmax(0,1fr);align-items:center;gap:.65em;min-height:2.84em;border-bottom:1px solid #bbcdc8;padding:.55em 0}
+.headrow{min-height:2.35em;font-size:1em;font-weight:bold;color:#2b6056}
+.checktable .reason{font-size:.93em}
+#key .coach{border-left:.27em solid #226a5f;padding:.08em 0 .08em .91em;margin-top:1.08em;line-height:1.43}
+#key .coach h3{margin:0 0 .45em;font-size:1.05em}
+#key .coach p+p{margin-top:.42em}
+#key .coach [lang=ko]{font-size:.93em;line-height:1.55;word-break:keep-all}
+body:not(.korean) .helpko{display:none!important}
+
+.restore{margin-top:16px;padding:12px 13px 10px;border:1px solid #b6c9c1;border-radius:10px;background:#edf3e9}
+.restore>label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.restore>div{display:flex;gap:7px}
+.restore input{min-width:0;flex:1;padding:7px 10px;min-height:43px;background:white;border:1px solid var(--line);border-radius:8px;font:700 16px/1.2 ui-monospace,monospace;letter-spacing:.04em}
+.restore input[aria-invalid=true]{border-color:#a23f1e;background:#fff3ea}
+.restore button{white-space:nowrap;padding:6px 11px;font-size:13px}
+#code-note{color:var(--slate);font-size:12px;margin:4px 0 0}
+#restore-status{font-size:12px;color:#9c3d25;margin:5px 0 0}#restore-status:empty{display:none}
+.restore .success{color:#006455!important}
+#no-match{min-height:39px;padding:5px 8px;margin:0 0 4px;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.2em;font-size:13px;color:#385c56}
+#no-match[aria-pressed=true]{border-color:#a66b22;background:#fff3d8}
+#unmatched{border:1px solid #c5a464;background:#fff8e7;border-radius:12px;padding:24px;max-width:520px}
+#unmatched h2{font-size:20px;margin:0 0 .55em}#unmatched p{margin:0 0 .6em;color:#504937}
+.missed-note{font-size:13px;color:#664619;margin:0 0 8px}#practice .retry-badge{font-weight:bold}
+.retry-list{margin:8px 0 0;padding:0;list-style:none}.retry-list li{background:#fffdf7;border-radius:8px;border:1px solid #d4bd8e;padding:10px 12px;margin:6px 0;display:grid;grid-template-columns:1.45em 1fr;gap:7px}
+#followup .visually-labeled{font-family:Georgia,serif}.retry-answer-list{margin:5px 0;padding-left:1.6em}
+.retry-answer-list li+li{margin-top:4px}
+#followup #retry-print{background:var(--teal);border-color:var(--teal);color:white}
+#mini-shell{display:none}
+#mini-student .q{margin-top:1.3em}#mini-student .visual{width:55%;height:6em}
+#mini-student .workline{height:1.95em;width:90%}
+#mini-key .checktable{grid-template-columns:1.55em 1fr}
+#mini-key b.result{display:block;margin-bottom:.3em}
+#mini-key .coach{margin-top:2em;padding-left:1em;border-left:.27em solid #226a5f}
+#mini-key .coach p+p{margin-top:.55em}
+.recipe{font-family:ui-monospace,monospace;white-space:nowrap}
+.bottom{font-size:.79em;gap:.6em}
+.bottom .rec-note{font-size:.94em;white-space:normal}
+.sample-note{display:none}
+@media screen and (max-width:600px){.restore{margin-top:12px}}
+
+@media screen{
+body:not(.showkey) #key,body.showkey #student{display:none}
+}
+@media screen and (max-width:930px){
+main{gap:24px;padding-inline:20px;grid-template-columns:312px minmax(0,1fr)}
+.pick em{font-size:16px}.action button{font-size:14px;padding-inline:9px}.action button svg{width:16px}
+}
+@media screen and (max-width:775px){
+.rail,main{max-width:640px;padding-inline:17px}.rail{height:65px}.caption{font-size:10px}.wordmark{font-size:23px}.wordmark svg{width:34px}.tools{gap:7px}.tools button{font-size:14px}
+main{display:block;margin:22px auto}.selection{margin:17px 0 6px}#context{min-height:0}#stage{margin-top:22px}.pick{padding:9px 12px;min-height:61px;gap:10px}
+.action button{min-height:48px}.view{margin-bottom:9px}.tabs button{padding-inline:10px}.tag{font-size:12px}
+}
+@media screen and (max-width:410px){.caption{display:none}.lead{font-size:14px}.pick em{font-size:15px}.action button svg{display:none}.pick{padding-inline:9px;gap:8px}.view{gap:5px}.action button{font-size:13px}.tabs button{font-size:12px}.page .num{border-width:.08em}.page .subline{border-bottom-width:.12em}}
+@page{size:letter portrait;margin:0}
+@media print{
+html,body,main,#stage,#shell{margin:0!important;padding:0!important;width:8.5in!important;max-width:none!important;display:block;background:white;box-shadow:none;border:0}
+.rail,aside,.view,#practice,#status,noscript{display:none!important}
+.page{font-size:12.91pt;width:8.5in;height:10.99in;aspect-ratio:auto;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#key{break-before:page}body:not(.withkey) #key{display:none}
+
+body:not(.ready) #stage .view,body:not(.ready) #shell,body:not(.ready) #mini-shell,#unmatched{display:none!important}
+body:not(.ready) .sample-note{display:block;padding:.45in}
+body.mini #shell{display:none!important}
+body.mini #mini-shell{display:block}
+#mini-key{break-before:page}body:not(.withkey) #mini-key{display:none}
+}
+.wordmark{font-size:clamp(.9rem,3vw,1.25rem);white-space:nowrap}.wordmark svg{flex-shrink:0}@media(max-width:380px){.wordmark svg{display:none}}
+</style>
+</head>
+<body class="withkey korean">
+<header class="rail">
+<a href="./" style="color:inherit;text-decoration:none" class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#006455"/><circle cx="27" cy="12" r="5.6" fill="#ffc553"/><path d="M6 29 16 11l6 10 4-5 8 13H6Z" fill="#fff"/><path d="M13 29 18 20l6 9" fill="#7acbb3"/></svg>Learn with Jiyu</a>
+<div class="tools"><span class="caption">BC · Grade 5 math</span><button id="lang" lang="en">English</button></div>
+</header>
+<p class="sample-note" lang="en">No worksheet chosen. Choose a matching topic or reopen a printed set before printing.</p>
+<noscript>다운로드한 파일을 JavaScript가 켜진 Chrome이나 Edge에서 열어 주세요. Open the downloaded file in Chrome or Edge with JavaScript on.</noscript>
+<main>
+<aside>
+<h1><span class="ko">이번 주 수학 학습지</span><span class="en">This week’s math</span></h1>
+<p class="lead"><span class="ko">최근 숙제와 비슷한 문제를 골라 보세요. 영어 문제 8개와 부모님용 풀이를 바로 인쇄할 수 있어요.</span><span class="en">Pick a problem that looks like this week’s homework. Print eight questions and a separate answer key.</span></p>
+<div class="selection">
+<label><b><span class="ko">학교 · 선택 사항</span><span class="en">School · optional</span></b><select id="school" autocomplete="off"></select></label>
+<div><b><span class="ko">학년</span><span class="en">Grade</span></b><div class="grade">Grade 5</div></div>
+</div>
+<p id="context" class="hint" aria-live="polite"></p>
+
+<form class="restore" id="restore-form" autocomplete="off" novalidate>
+<label for="recipe-input"><span class="ko">인쇄한 학습지 다시 열기</span><span class="en">Reopen a printed worksheet</span></label>
+<div><input id="recipe-input" aria-describedby="code-note restore-status" placeholder="FN1-F-01" spellcheck="false" autocapitalize="characters" maxlength="24"><button id="restore" type="submit"><span class="ko">열기</span><span class="en">Open</span></button></div>
+<p id="code-note"><span class="ko">종이 아래쪽의 코드로 같은 문제를 다시 열어요.</span><span class="en">Enter the code at the foot of the page.</span></p>
+<p id="restore-status" role="status" aria-live="polite"></p>
+</form>
+<fieldset id="topics">
+<legend><span class="ko">요즘 어떤 문제를 풀고 있나요?</span><span class="en">What does the homework look like?</span></legend>
+<label class="pick"><input type="radio" name="topic" value="fractions" autocomplete="off"><span><span class="ko">크기가 같은 분수</span><span class="en">Equivalent fractions</span><small class="ko">Equivalent fractions</small></span><em>⅔ = ? / 9</em></label>
+<label class="pick"><input type="radio" name="topic" value="products" autocomplete="off"><span><span class="ko">여러 자리 수 곱셈</span><span class="en">Multiplication</span><small class="ko">Multiplication</small></span><em>126 × 4 = ?</em></label>
+<label class="pick"><input type="radio" name="topic" value="geometry" autocomplete="off"><span><span class="ko">넓이와 둘레</span><span class="en">Area &amp; perimeter</span><small class="ko">Area &amp; perimeter</small></span><svg viewBox="0 0 78 43" aria-hidden="true"><rect x="23" y="14" width="51" height="26" fill="#f4faf7" stroke="#006455" stroke-width="1.3"/><path d="M36 14v26M49 14v26M62 14v26M23 27h51" stroke="#75968e" fill="none"/><text x="32" y="11" font-size="11">4 cm</text><text x="1" y="30" font-size="10">2 cm</text></svg></label>
+</fieldset>
+<button id="no-match" type="button" aria-pressed="false"><span class="ko">맞는 단원이 없어요</span><span class="en">None of these match</span></button>
+<label class="check"><input type="checkbox" id="answers" checked autocomplete="off"><span class="ko">정답·풀이도 별도 페이지로 인쇄</span><span class="en">Print a separate answer key</span></label>
+<label class="check"><input type="checkbox" id="helper" checked autocomplete="off"><span class="ko">풀이에 한국어 지도 팁 추가</span><span class="en">Add a Korean coaching tip</span></label>
+<div class="action">
+<button class="prime" id="print"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6ZM16 11h2"/></svg><span class="ko">인쇄 / PDF 저장</span><span class="en">Print / Save PDF</span></button>
+<button id="shuffle"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2-5M18 2v6h-6"/></svg><span class="ko">새 문제</span><span class="en">New set</span></button>
+</div>
+<p class="hint" id="hint"></p>
+<details><summary><span class="ko">지원 범위와 개인정보</span><span class="en">Coverage &amp; privacy</span></summary>
+<p><span class="ko">현재 BC 5학년 수학의 세 주제만 지원합니다. 학교 선택은 교육과정 지역 확인용이며 문제와 출력물에 영향을 주지 않습니다. 학교나 교육청이 발행한 자료가 아닙니다.</span><span class="en">Three BC Grade 5 topics only. School selection confirms the curriculum region. It does not alter questions or appear in print. This is independent practice, not school-issued material.</span></p>
+<p><span class="ko">파일 안에서만 작동하며 입력값을 저장하거나 외부로 보내지 않습니다. 풀이 화면에서 틀린 번호를 고르면 비슷한 문제로 다시 연습할 수 있습니다.</span><span class="en">Runs locally, without storing or sending entries. Choose a missed question on the answer screen for a fresh example.</span></p>
+<p>BC Mathematics 5<br><code>curriculum.gov.bc.ca/curriculum/mathematics/5/core</code><br>Burnaby elementary schools<br><code>burnabyschools.ca/elementary-school-addresses/</code><br>SD41 · 2026/27 calendar<br><code>burnabyschools.ca/wp-content/uploads/2026/03/School-Calendar-26-27-to-28-29.pdf</code></p>
+</details>
+</aside>
+<section id="stage">
+<div class="view">
+<div class="tabs"><button id="first" aria-pressed="true" aria-controls="student"><span class="ko">학습지</span><span class="en">Worksheet</span></button><button id="second" aria-pressed="false" aria-controls="key"><span class="ko">정답·풀이</span><span class="en">Answers</span></button></div>
+<span class="tag" id="tag"></span>
+</div>
+<div id="unmatched" hidden role="status">
+<h2><span class="ko">이 단원은 아직 지원하지 않아요.</span><span class="en">That topic isn’t covered here yet.</span></h2>
+<p><span class="ko">다른 문제를 현재 진도라고 표시하지 않아요. 제시된 세 주제 중 실제 숙제와 일치하는 것이 있을 때만 골라 주세요.</span><span class="en">We won’t print a different topic as this week’s work. Choose an example only if it matches the homework.</span></p>
+<p><span class="ko">예를 들어 11/4를 대분수로 바꾸는 문제는 크기가 같은 분수와 다른 유형이에요.</span><span class="en">For example, converting 11/4 to a mixed number is not the same skill as finding equivalent fractions.</span></p>
+</div>
+<div id="practice" hidden>
+<p id="retry-source" class="missed-note"></p>
+<label><strong><span class="ko">틀린 문제와 같은 유형으로 다시 풀기</span><span class="en">Try a new problem like the one you missed</span></strong><select id="missed" autocomplete="off"></select></label>
+<div id="followup" aria-live="polite"></div>
+</div>
+<div id="shell">
+<article id="student" class="page" lang="en"></article>
+<article id="key" class="page" lang="en"></article>
+</div>
+<div id="mini-shell"><article id="mini-student" class="page" lang="en"></article><article id="mini-key" class="page" lang="en"></article></div>
+<p id="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+'use strict';
+
+/* Based on Fraction Fix's seedable integer exercises. Data never leaves this document. */
+function lesson(kind,version=1,forRetry=false){
+ if(!['fractions','products','geometry'].includes(kind)||!Number.isSafeInteger(version)||version<1)throw Error("Unknown worksheet");
+ let t=version>>>0;
+ function roll(min,max){t=(t+0x6D2B79F5)>>>0;let m=Math.imul(t^t>>>15,t|1);m^=m+Math.imul(m^m>>>7,m|61);return min+Math.floor((((m^m>>>14)>>>0)/4294967296)*(max+1-min))}
+ function draw(bank){return bank.splice(roll(0,bank.length-1),1)[0]}
+ const questions=[];
+ const q=(text,math,answer,check,data)=>questions.push({text,math,answer:String(answer),check,data});
+ const F=(a,b)=>a+'/'+b;
+ const area=(w,h)=>w*h+' cm²', perim=(w,h)=>2*(w+h)+' cm';
+ let cue,ko,retry;
+ if(kind==='fractions'){
+  const bank=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5]];
+  for(let i=0;i<8;i++){
+   const [a,b]=draw(bank), k=i<2?2:roll(2,4), n=a*k,d=b*k;
+   const A=F(a,b),B=F(n,d), data={a,b,k,n,d};
+   switch(i){
+    case 0:q('Shade the lower strip to match the top one. How many parts did you shade?','',n+' of '+d,`Split each shaded part in two: ${a} × 2 = ${n} out of ${d}.`,data);break;
+    case 1:q('Write the shaded fraction for each strip.','',`${A} = ${B}`,`Both strips show the same share. Count ${a} of ${b}, then ${n} of ${d}.`,data);break;
+    case 2:q('',`${A} = _/${d}`,n,`${b} × ${k} = ${d}, so ${a} × ${k} = ${n}.`,data);break;
+    case 3:q('',`${A} = ${n}/_`,d,`${a} × ${k} = ${n}, so ${b} × ${k} = ${d}.`,data);break;
+    case 4:q('',`${B} = _/${b}`,a,`${d} ÷ ${k} = ${b}, so ${n} ÷ ${k} = ${a}.`,data);break;
+    case 5:q('',`${B} = ${a}/_`,b,`${n} ÷ ${k} = ${a}, so ${d} ÷ ${k} = ${b}.`,data);break;
+    case 6:q(`A mural has ${d} equal tiles. If ${A} of the mural is blue, how many tiles are blue? Show your reasoning.`,'',n+' tiles',`Each of ${b} groups has ${d} ÷ ${b} = ${k} tiles. Blue tiles: ${a} × ${k} = ${n}.`,data);break;
+    case 7:q(`Ari adds ${k} to both parts of ${A} and gets ${F(a+k,b+k)}. Is the new fraction equivalent? Explain or draw a model.`,'','No',`Compare ${F(a*(b+k),b*(b+k))} with ${F((a+k)*b,b*(b+k))}. The second fraction is larger.`,data);break;
+   }
+  }
+  cue='If the child adds the same number to both parts, fold a strip in half. Fold it again. The same half now covers two quarters.';
+  ko='분자와 분모에 같은 수를 더했다면 종이를 반으로 접고 한쪽을 칠해 보세요. 다시 반으로 접고 펼치면 칠한 넓이는 그대로인데 조각은 2개에서 4개로 늘어나요.';
+  retry=['If 2 out of 7 parts are shaded and each part is split into 3, how many are shaded now?','6 of 21. Each shaded part becomes three smaller ones.'];
+ }else if(kind==='products'){
+  for(let i=0;i<8;i++){
+   const a=[roll(12,19),roll(21,29),roll(31,49),roll(51,69),roll(102,119),roll(122,149),roll(72,88),roll(91,99)][i], b=i>=4&&i<=5?roll(3,6):roll(3,8), base=a-a%10,rest=a-base,p=a*b, data={a,b,base,rest,p};
+   const split=`(${base} × ${b}) + (${rest} × ${b}) = ${base*b} + ${rest*b} = ${p}.`;
+   if(i<2)q(`Find ${a} × ${b}. Add the two smaller products.`,'',p,split,data);
+   else if(i<6)q('',`${a} × ${b} = _`,p,split,data);
+   else if(i===6)q(`Each of ${b} classes makes ${a} paper cranes. How many cranes do they make in all? Show how you know.`,'',p+' cranes',split,data);
+   else q(`Jo says ${a} × ${b} = ${base*b} + ${rest}. What did Jo forget? Find the correct product.`,'',p,`Multiply the ones digit by ${b} too. ${base*b} + ${rest*b} = ${p}.`,data);
+  }
+  cue='If only the tens are multiplied, draw two boxes. Ask how many groups of ones there are. Combine both partial products.';
+  ko='십의 자리만 곱했다면 두 수로 쪼갠 직사각형을 그려 주세요. “일의 자리도 몇 묶음일까?”라고 물어보고 두 칸에서 구한 값을 더해 보세요.';
+  retry=['Find 47 × 6. What does the 7 contribute?', '282. The ones add 7 × 6 = 42 to 240.'];
+ }else{
+  const dims=[[roll(4,forRetry?9:6),roll(2,forRetry?5:3)],[roll(7,forRetry?11:9),roll(3,forRetry?6:4)],[roll(8,12),roll(4,6)],[roll(12,15),roll(5,8)],[roll(5,9),0],[roll(10,14),0],[roll(6,9),roll(2,4)],[roll(7,10),roll(3,5)]];
+  dims.forEach(([w,h],i)=>{
+   h=h||w;const d={w,h},A=area(w,h),P=perim(w,h),ac=`${w} × ${h} = ${A}.`,pc=`2 × (${w} + ${h}) = ${P}.`;
+   if(i===0)q('Each tile is 1 cm by 1 cm. Find the area.','',A,`${h} rows of ${w} tiles: ${ac}`,d);
+   else if(i===1)q('Each tile is 1 cm by 1 cm. Find the perimeter.','',P,`Count only the outside edges: ${pc}`,d);
+   else if(i===2)q(`A rectangle measures ${w} cm by ${h} cm. Find its area.`,'',A,ac,d);
+   else if(i===3)q(`A rectangle measures ${w} cm by ${h} cm. Find its perimeter.`,'',P,pc,d);
+   else if(i===4)q(`A square has sides of ${w} cm. Find its area.`,'',A,ac,d);
+   else if(i===5)q(`A square has sides of ${w} cm. Find its perimeter.`,'',P,`4 × ${w} = ${P}.`,d);
+   else if(i===6)q(`A rectangular garden is ${w} m long and ${h} m wide. How much fencing goes all the way around it? Show why.`,'',2*(w+h)+' m',`Fencing follows the boundary. 2 × (${w} + ${h}) = ${2*(w+h)} m.`,d);
+   else q(`Two rectangular mats measure ${w} cm by ${h} cm and ${w-1} cm by ${h+1} cm. Do equal perimeters mean equal areas? Show both areas.`,'','No',`Both perimeters are ${P}. The areas are ${A} and ${area(w-1,h+1)}.`,d);
+  });
+  cue='If area and perimeter are mixed up, trace the outside edge with a finger. Then count the tiles inside. Which one needs square units?';
+  ko='넓이와 둘레를 헷갈린다면 손가락으로 테두리를 따라간 뒤 안쪽 칸을 세어 보세요. “어느 쪽에 제곱센티미터를 쓸까?”라고 물어보세요.';
+  retry=['A rectangle is 6 cm by 4 cm. Find the area and perimeter.', 'Area: 24 cm². Perimeter: 20 cm.'];
+ }
+ return {kind,version,questions,cue,ko,retry};
+}
+// FN1 codes describe only the worksheet generator version, topic and set.
+const recipeVersion = 1;
+const topicLetter = Object.freeze({fractions:"F",products:"M",geometry:"A"});
+const letterTopic = Object.freeze({F:"fractions",M:"products",A:"geometry"});
+const maxSet=9999;
+const recipe = (topic,set) => "FN"+recipeVersion+"-"+topicLetter[topic]+"-"+String(set).padStart(2,"0");
+function parseRecipe(input){
+ const parsed=/^FN([1-9][0-9]?)\-([A-Z])\-([0-9]{2,4})$/.exec(input.trim().toUpperCase());
+ if(!parsed)return {error:"format"};
+ const [,version,letter,digits]=parsed;
+ if(Number(version)!==recipeVersion)return {error:"version"};
+ if(!Object.hasOwn(letterTopic,letter))return {error:"unit"};
+ const set=Number(digits);
+ if(set<1||set>maxSet)return {error:"set"};
+ return {topic:letterTopic[letter],set};
+}
+function retryPair(sheet,index,start,previous=[]){
+ if(!Number.isInteger(index)||index<0||index>=sheet.questions.length)throw RangeError('Question number outside worksheet');
+ // Stay on the exact skill template, but vary the amounts. Concept checks retain
+ // a Yes/No judgement; there the new calculation and explanation must differ.
+ const selected=[];
+ const skipped=[sheet.questions[index],...previous];
+ const fingerprint=q=>q.text+'|'+q.math+'|'+JSON.stringify(q.data);
+ for(let attempts=0;selected.length<2&&attempts<768;attempts++){
+   const q=lesson(sheet.kind,start++,true).questions[index];
+   const pool=skipped.concat(selected);
+   if(pool.some(p=>fingerprint(p)===fingerprint(q)||p.check===q.check))continue;
+   if(!/^(No|Yes)$/.test(q.answer) && [sheet.questions[index],...selected].some(p=>p.answer===q.answer))continue;
+   selected.push(q);
+ }
+ if(selected.length!==2)throw Error('No distinct retry pair available.');
+ return {selected,next:start};
+}
+const lookup=id=>document.getElementById(id);
+const school=lookup('school'), stage=lookup('stage'), retryBox=lookup('missed');
+const campuses='Armstrong|Aubrey|Brantford|Brentwood Park|Buckingham|Cameron|Capitol Hill|Cascade Heights|Chaffey-Burke|Clinton|Confederation Park|Douglas Road|Edmonds Community|Forest Grove|Gilmore Community|Gilpin|Glenwood|Inman|Kitchener|Lakeview|Lochdale Community|Lyndhurst|Marlborough|Maywood Community|Montecito|Morley|Nelson|Parkcrest|Rosser|Seaforth|Second Street Community|South Slope/BCSD|Sperling|Stoney Creek Community|Stride Avenue Community|Suncrest|Taylor Park|Twelfth Avenue|University Highlands|Westridge|Windsor'.split('|');
+const spec={
+ fractions:['Equivalent fractions','Same whole, same amount.','Draw the same amount','Fill in each missing number','Shade & compare','Missing number','Mural','Find the mistake'],
+ products:['Multiplication','Break a factor into smaller parts.','Use the split rectangles','Find each product','Split rectangle','Find the product','Paper cranes','Find the mistake'],
+ geometry:['Area & perimeter','Choose the correct unit for each answer.','Count the tiles or edges','Measure each shape','Count the tiles or edges','Find the measure','Garden fence','Compare the mats']
+};
+let lang='ko',active='',set=1,sheet,nextSeed=0,previous=[],noMatch=false,restored=false;
+const label=(ko,en)=>lang==='ko'?ko:en;
+const symbol=()=>document.querySelector('.wordmark svg').outerHTML;
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function math(s){
+ if(!s)return '';
+ const blank='<span class="blank" aria-label="blank"></span>';
+ return '<div class="math" aria-label="'+s.replace('_','blank')+'">'+s.split(' ').map(v=>v.includes('/')?'<span class="frac">'+v.split('/').map(x=>'<span>'+(x==='_'?blank:x)+'</span>').join('')+'</span>':v==='_'?blank:'<span>'+v+'</span>').join('')+'</div>';
+}
+function picture(kind,i,data){
+ if(i>1)return '';
+ let art='',desc='';
+ const rect=(x,y,w,h,fill='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#244a42" stroke-width="1.5"/>`;
+ const text=(x,y,t)=>`<text class="svgwords" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+ if(kind==='fractions'){
+  const {a,b,n,d}=data;
+  const strip=(amt,count,y)=>repeat(count,j=>rect(4+j*252/count,y,252/count,22,j<amt?'#86baa7':'#fff'));
+  art=strip(a,b,4)+strip(i===0?0:n,d,36);
+  desc=`Top strip: ${a} of ${b} shaded. Bottom strip: ${i===0?0:n} of ${d} shaded.`;
+ }else if(kind==='products'){
+  const {a,b,base,rest}=data,u=206*base/a;
+  art=rect(37,22,u,37,'#ddefe8')+rect(37+u,22,206-u,37)+text(16,46,b)+text(37+u/2,17,base)+text(37+u+(206-u)/2,17,rest);
+  desc=`Height ${b}; width ${a} split into ${base} and ${rest}.`;
+ }else{
+  const {w,h}=data,sz=Math.min(59/h,225/w);
+  art=repeat(w,x=>repeat(h,y=>rect(130-w*sz/2+x*sz,32-h*sz/2+y*sz,sz,sz)));
+  desc=`${h} rows and ${w} columns of centimetre squares.`;
+ }
+ return `<svg class="visual" viewBox="0 0 260 64" role="img" aria-label="${desc}">${art}</svg>`;
+}
+function question(i){
+ const {text,math:eq,data}=sheet.questions[i];
+ const content=`<div>${text}${math(eq)}${picture(sheet.kind,i,data)}</div>`;
+ const lines=i<2?1:i>5?2:0;
+ return `<div class="q"><span class="num">${i+1}</span><div class="qbody ${i<2?'model':''}">${content}${repeat(lines,()=>'<span class="workline"></span>')}</div></div>`;
+}
+function answer(q,i){
+ return `<div class="checktable"><span class="num">${i+1}</span><b>${q.answer}</b><div class="reason">${q.check}</div></div>`;
+}
+function printPages(){
+ const [title,tip,first,second]=spec[sheet.kind],code=recipe(sheet.kind,set);
+ const open=key=>`<div class="topline"><div class="mark">${symbol()} Learn with Jiyu</div><span>BC · Grade 5 math</span></div><h2>${key?'Answer key':title}</h2><div class="subline"><span>${key?title:tip}</span><b>${key?'Parent guide':'8 questions'}</b></div>`;
+ const end=()=>`<div class="bottom"><span class="rec-note">In Learn with Jiyu, enter this code under Reopen. Then choose a question to retry.</span><b class="recipe">${code}</b></div>`;
+ const section=(a,b)=>`<h3><span>${a}</span>${b}</h3>`;
+ lookup('student').innerHTML=open(false)+section('A',first)+'<div class="qgrid">'+question(0)+question(1)+'</div>'+section('B',second)+'<div class="qgrid arithmetic">'+repeat(4,j=>question(j+2))+'</div>'+section('C','Explain your thinking')+'<div class="long">'+question(6)+question(7)+'</div>'+end();
+ lookup('key').innerHTML=open(true)+'<div class="checktable headrow"><span>#</span><span>Answer</span><span>One way to check</span></div>'+sheet.questions.map(answer).join('')+`<div class="coach"><h3>When a step goes wrong</h3><p>${sheet.cue}</p><p class="helpko" lang="ko">${sheet.ko}</p></div><div class="coach"><h3>Ask again tomorrow</h3><p>${sheet.retry[0]}</p><p><b>Check:</b> ${sheet.retry[1]}</p></div>`+end();
+}
+
+function showKey(visible){
+ document.body.classList.toggle('showkey',visible);
+ lookup('first').setAttribute('aria-pressed',String(!visible));
+ lookup('second').setAttribute('aria-pressed',String(visible));
+ lookup('practice').hidden=!visible;
+}
+function today(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ return Number(['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join(''));
+}
+function context(day=today()){
+ const district=school.value!=='BC';
+ const breakText=district&&day>=20261218&&day<20270104?label('겨울방학 복습 · 1월 4일 개학. ','Winter review · Classes resume Jan 4. '):'';
+ lookup('context').textContent=(district?'Burnaby SD41 · ':'')+label('BC 5학년 수학 기준. ','BC Grade 5 curriculum. ')+breakText+label('학교와 날짜만으로는 반별 진도를 알 수 없어요.','A school and date alone cannot tell us the class unit.');
+}
+function retryOptions(){
+ retryBox.replaceChildren(new Option(label('문제 번호 선택','Choose a question number'),''));
+ const s=spec[sheet.kind];
+ for(let i=0;i<8;i++)retryBox.add(new Option((i+1)+'. '+s[i<2?4:i<6?5:i===6?6:7],i));
+ lookup('retry-source').textContent=label('원래 학습지: ','Original worksheet: ')+recipe(sheet.kind,set);
+ lookup('followup').replaceChildren();
+ lookup('mini-student').replaceChildren();
+ lookup('mini-key').replaceChildren();
+ previous=[];nextSeed=set+10000;
+}
+function miniPrint(items,index){
+ const code=recipe(sheet.kind,set),title=spec[sheet.kind][0];
+ const top=(key)=>`<div class="topline"><div class="mark">${symbol()} Learn with Jiyu</div><span>BC · Grade 5 math</span></div><h2>${key?'Retry answer key':'Quick retry'}</h2><div class="subline"><span>${title}</span><b>Two new problems</b></div><h3><span>Q${index+1}</span>Same skill as your original worksheet</h3>`;
+ const end=`<div class="bottom"><span>Original worksheet (not this retry)</span><b class="recipe">${code}</b></div>`;
+ lookup('mini-student').innerHTML=top(false)+items.map((q,n)=>`<div class="q"><span class="num">${n+1}</span><div>${q.text}${math(q.math)}${picture(sheet.kind,index,q.data)}${repeat(3,()=>'<span class="workline"></span>')}</div></div>`).join('')+end;
+ lookup('mini-key').innerHTML=top(true)+items.map((q,n)=>`<div class="checktable"><span class="num">${n+1}</span><div><b class="result">${q.answer}</b><div>${q.check}</div></div></div>`).join('')+`<div class="coach"><h3>When a step goes wrong</h3><p>${sheet.cue}</p><p class="helpko" lang="ko">${sheet.ko}</p></div>`+end;
+}
+function fresh(){
+ if(!active||retryBox.value===''){lookup('followup').replaceChildren();return}
+ const i=Number(retryBox.value),kind=sheet.kind;
+ const result=retryPair(sheet,i,nextSeed,previous);
+ const items=result.selected;
+ previous=items;nextSeed=result.next;
+ lookup('followup').innerHTML=`<ol class="retry-list" lang="en">${items.map((q,n)=>`<li><b>${n+1}.</b><div>${q.text}${math(q.math)}${picture(kind,i,q.data)}</div></li>`).join('')}</ol><button id="reveal" aria-expanded="false" aria-controls="repeatAnswer">${label('정답 보기','Show answers')}</button><button id="again">${label('새 예제','New examples')}</button><button id="retry-print">${label('복습 문제 인쇄','Print retry')}</button><div id="repeatAnswer" lang="en" hidden><ol class="retry-answer-list">${items.map(q=>`<li><b>${q.answer}</b> · ${q.check}</li>`).join('')}</ol></div>`;
+ lookup('reveal').onclick=()=>{
+   const ans=lookup('repeatAnswer');ans.hidden=!ans.hidden;
+   lookup('reveal').textContent=ans.hidden?label('정답 보기','Show answers'):label('정답 숨기기','Hide answers');
+   lookup('reveal').setAttribute('aria-expanded',String(!ans.hidden));
+ };
+ lookup('again').onclick=()=>{fresh();lookup('again').focus()};
+ lookup('retry-print').onclick=()=>{miniPrint(items,i);document.body.classList.add('mini');window.print()};
+}
+function setRestoreStatus(status=''){
+ const input=lookup('recipe-input'),a=lookup('restore-status'),ok=status==='ok';
+ const ko={ok:'학습지를 열었습니다.',format:'종이 아래쪽의 코드를 입력해 주세요. 예: FN1-F-01',version:'이 파일은 해당 코드 버전을 지원하지 않아요.',unit:'지원하지 않는 단원 코드예요.',set:'지원하지 않는 문제 세트 번호예요.'};
+ const en={ok:'Worksheet reopened.',format:'Use the code printed at the bottom, such as FN1-F-01.',version:'This file does not support that code version.',unit:'That topic code is not supported.',set:'That worksheet set number is not supported.'};
+ input.setAttribute('aria-invalid',String(!!status&&!ok));a.textContent=label(ko[status],en[status])||'';a.classList.toggle('success',ok);
+}
+function restore(ev){
+ ev.preventDefault();
+ const input=lookup('recipe-input'),result=parseRecipe(input.value);
+ if(result.error){setRestoreStatus(result.error);return}
+ active=result.topic;set=result.set;noMatch=false;restored=true;
+ document.querySelectorAll('[name=topic]').forEach(r=>r.checked=r.value===active);
+ input.value=recipe(active,set);
+ render();showKey(true);setRestoreStatus('ok');retryBox.focus();
+}
+function render(){
+ sheet=lesson(active||'fractions',set);printPages();retryOptions();context();
+ const code=recipe(sheet.kind,set);
+ stage.classList.toggle('ready',Boolean(active));
+ document.body.classList.toggle('ready',Boolean(active));
+ lookup('unmatched').hidden=!noMatch;
+ lookup('shell').hidden=noMatch;
+ document.querySelector('.view').hidden=noMatch;
+ lookup('no-match').setAttribute('aria-pressed',String(noMatch));
+ lookup('tag').textContent=active?(restored?label('복원한 학습지','Reopened worksheet'):label('선택한 단원','Selected unit'))+' · '+code:label('예시 · 단원 미선택','Sample · Pick a unit');
+ lookup('status').textContent=noMatch?'':active?spec[active][0]+' · '+code+' · Letter':label('위 예시는 실제 수업 진도를 뜻하지 않습니다.','This sample does not indicate what a class is learning.');
+ lookup('hint').textContent=active?label('용지는 Letter, 양면 인쇄는 꺼 주세요.','Choose Letter and turn off two-sided printing.'):noMatch?label('맞는 단원을 고르거나 인쇄한 학습지 코드를 입력해 주세요.','Choose a match or reopen a set with its printed code.'):label('위에서 문제를 하나 고르면 인쇄할 수 있어요.','Pick a problem above to enable printing.');
+ lookup('second').disabled=!active;
+ lookup('shuffle').disabled=!active||set>=maxSet;
+ lookup('print').disabled=!active;
+}
+
+function languages(){
+ document.documentElement.lang=lang;const selected=school.value;
+ lookup('lang').textContent=label('English','한국어');lookup('lang').lang=label('en','ko');
+ school.replaceChildren(new Option(label('학교 미선택 · BC 공통','No school · BC only'),'BC'));
+ const group=document.createElement('optgroup');group.label='Burnaby · SD41';
+ campuses.forEach(name=>group.append(new Option(name,name)));school.append(group);
+ school.value=selected||'BC';
+ render();
+}
+function clearSelection(match=false){
+ active='';noMatch=match;restored=false;
+ document.querySelectorAll('[name=topic]').forEach(r=>r.checked=false);set=1;
+ setRestoreStatus();showKey(false);render();
+}
+lookup('lang').onclick=()=>{
+ const i=retryBox.value;
+ lang=label('en','ko');setRestoreStatus(restored?'ok':'');languages();
+ if(i!==''&&active&&!lookup('practice').hidden){retryBox.value=i;fresh()}
+};
+school.onchange=()=>{context()};
+lookup('no-match').onclick=()=>clearSelection(true);
+lookup('restore-form').onsubmit=restore;
+lookup('recipe-input').oninput=()=>setRestoreStatus();
+lookup('topics').onchange=e=>{active=e.target.value;noMatch=false;restored=false;set=1;setRestoreStatus();showKey(false);render()};
+lookup('first').onclick=()=>showKey(false);lookup('second').onclick=()=>showKey(true);
+lookup('answers').onchange=e=>document.body.classList.toggle('withkey',e.target.checked);
+lookup('helper').onchange=e=>document.body.classList.toggle('korean',e.target.checked);
+lookup('shuffle').onclick=()=>{if(set<maxSet){set++;restored=false;setRestoreStatus();render()}};
+lookup('print').onclick=()=>{if(active){document.body.classList.remove('mini');window.print()}};
+window.addEventListener('afterprint',()=>document.body.classList.remove('mini'));
+retryBox.onchange=()=>{previous=[];fresh()};languages();
+const previousCode = location.hash.slice(1);
+if (/^FN1-[FAM]-[0-9]{2,4}$/.test(previousCode)) {
+  lookup('recipe-input').value=previousCode;
+  lookup('restore-form').requestSubmit();
+}
+</script>
+</body>
+</html>

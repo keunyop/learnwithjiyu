@@ -1,0 +1,358 @@
+(() => {
+  'use strict';
+
+  // A worksheet is reproducible from a public topic id and its set number.
+  // Nothing about the person practising is put into the code or the URL.
+  const $ = id => document.getElementById(id);
+  const main = $('main'), dialog = $('dialog'), footer = $('footer');
+  const topics = window.JIYU_CONTENT, makeSet = window.JIYU_GENERATE;
+  const languages = ['en', 'ko', 'ja', 'zh'];
+  const preferred = (navigator.language || 'en').split('-')[0];
+  let locale = languages.includes(preferred) ? preferred : 'en';
+  const langTag = lang => ({ en: 'en-CA', ko: 'ko', ja: 'ja', zh: 'zh-Hans' })[lang];
+  const t = (name, value = '', lang = locale) =>
+    window.JIYU_LABELS[name][languages.indexOf(lang)].replace('%', String(value));
+  const gradeLabel = (g, lang = locale) => t(g ? 'gradeN' : 'kinder', g, lang);
+  const esc = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+    .replaceAll('"','&quot;').replaceAll("'",'&#39;');
+  const pad = n => String(n).padStart(2,'0');
+  const letter = i => 'ABC'[i];
+
+  const paths = {
+    pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+    check: 'M5 12l5 5L20 6',
+    close: 'M6 6l12 12M6 18 18 6',
+    play: 'M6.5 4.5Q6.5 2.5 8 3.5l13 8q1 .5 0 1l-13 8q-1.5.9-1.5-1z',
+    print: 'M7 8V3h10v5M6 17H3V8h18v9h-3M7 14h10v7H7zM17 11h1',
+    new: 'M21 12a9 9 0 1 1-3-6.5M18 1v6h-6',
+    paper: 'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4',
+    info: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v.4m-1 3h1v5',
+  };
+  const icon = name => `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${name==='play'?0:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+  const mascot = `<img class="buddy" src="jiyu.svg" alt="" width="54" height="54">`;
+  const schoolBoards = ['Langley', 'Surrey', 'Delta', 'Richmond', 'Vancouver', 'New Westminster',
+    'Burnaby', 'Maple Ridge–Pitt Meadows', 'Coquitlam', 'North Vancouver', 'West Vancouver'];
+  const boards = schoolBoards.map((name,i)=>`${name} · SD${i+35}`);
+  boards.push('Conseil scolaire francophone · SD93');
+  const icons = {
+    // Each topic family gets its own miniature stationery illustration.
+    sum: '<rect x="5" y="3" width="34" height="39" rx="7" fill="#ffd26a"/><rect x="11" y="8" width="22" height="9" rx="2" fill="#fffdf0"/><path d="M11 25h7m-3.5-3.5v7m9-3.5h7m-19 7 5 5m-5 0 5-5m8 1h6m-6 4h6"/>',
+    group: '<path fill="#72cde4" d="M4 21h19v19H4z"/><path fill="#ff8f6f" d="M24 24h17v16H24z"/><path fill="#ffda70" d="M21 2L6 21h30Z"/><path d="M10 29h7m-3.5-3.5v7m15 0h8"/>',
+    area: '<path fill="#fcb590" d="M3 38V6h38v32z"/><path fill="#fff5bf" d="M10 31V13h24v18Z"/><path d="M15 6v3M27 6v3M3 16h3M3 27h3M15 35v3M27 35v3M38 16h3M38 27h3"/>',
+    divide: '<path fill="#90d1f5" d="M20 4A18 18 0 1 0 38 22H20Z"/><path fill="#f99266" d="M25 3q16 1 16 15H25Z"/><path d="M20 22 5 32"/>',
+    book: '<path fill="#ad9cf6" d="M2 10h40v29q-10-3-20 1Q12 36 2 39z"/><path fill="#fff9ea" d="M5 5q10-1 17 5 7-6 17-5v29q-7-2-17 3-10-5-17-3Z"/><path d="M22 10v27M10 13l7 1m-7 6 7 1m10-7 7-1m-7 8 7-1"/>',
+  };
+  function art(topic, i) {
+    const name = topic.subject === 'ela' ? 'book' : topic.id.endsWith('area') ? 'area'
+      : /fractions|divide|percent/.test(topic.id) ? 'divide'
+      : (/count|patterns|groups|sequences/.test(topic.id) || i === 1) ? 'group' : 'sum';
+    return `<svg aria-hidden="true" class="tool" viewBox="0 0 44 44" fill="none" stroke="#203a3c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${icons[name]}</svg>`;
+  }
+
+  let topic = topics.find(x => x.grade === 3) || topics[0], number = 1;
+  let screen = 'choose', questions = topic.questions, round = [], pos = 0, picks = [];
+  let choice = null, checked = false, district = '', printKey = true, printEnglish = false;
+  const code = () => `J1-${topic.id.toUpperCase()}-${pad(number)}`;
+  const nextSet = () => number === 9999 ? 1 : number + 1;
+  const missed = () => round.filter((q, index) => q.answer !== picks[index]);
+  const title = () => `${gradeLabel(topic.grade)} · ${esc(topic.title[locale])}`;
+  function select(unit, set = 1) {
+    topic = unit;
+    number = set;
+    questions = makeSet(topic.id, number);
+    clearRound();
+  }
+  function clearRound() {
+    pos = 0;
+    picks = [];
+    round = [];
+    choice = null;
+    checked = false;
+    screen = 'choose';
+  }
+  function start(items = questions) {
+    clearRound();
+    round = items;
+    screen = 'practice';
+    render('prompt', true);
+  }
+
+  function chooseView() {
+    const units = topics.filter(item => item.grade === topic.grade);
+    return `<section class="hero">
+      <div class="greeting">
+        <p class="place">${icon('pin')}${t('place')}</p>
+        <h1 id="headline" tabindex="-1">${t('hero').replace('|','<br>')}</h1>
+      </div>
+      <img class="scene" src="coast.svg" alt="${t('friend')}" width="720" height="290">
+    </section>
+    <section class="chooser">
+      <fieldset><legend>${t('grade')}</legend><div class="grades">
+        ${Array.from({length:8},(_,g)=>`<label>
+          <input type="radio" id="grade-${g}" name="grade" value="${g}" aria-label="${gradeLabel(g)}" ${topic.grade===g?'checked':''}>
+          <span>${g||'K'}</span></label>`).join('')}
+      </div></fieldset>
+      <fieldset><legend>${t('topic')}</legend>
+        <div class="units count-${units.length}">
+          ${units.map((item,i)=>`<label>
+            <input type="radio" id="${item.id}" name="skill" value="${item.id}" ${item===topic?'checked':''}>
+            <span class="unit">
+              ${art(item,i)}
+              <span class="description"><span class="subject">${t(item.subject)}</span>
+              <strong>${esc(item.title[locale])}</strong><span class="example">${esc(item.example[locale])}</span></span>
+              <span class="tick">${icon('check')}</span>
+            </span>
+          </label>`).join('')}
+        </div>
+      </fieldset>
+      <div class="actions">
+        <div class="set"><span>${t('count',questions.length)} · ${t('set',pad(number))}</span>
+          <button class="text" id="new" data-action="new">${icon('new')}${t('refresh')}</button>
+        </div>
+        <div class="buttons">
+          <button class="primary" id="start" data-action="start">${icon('play')}${t('play')}</button>
+          <button class="secondary" data-action="print">${icon('print')}${t('print')}</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function practiceView() {
+    const q = round[pos], good = choice === q.answer;
+    return `<section class="work">
+      <div class="worktop"><button data-action="exit" class="close" aria-label="${t('finish')}">${icon('close')}</button>
+        <div class="meter"><progress aria-label="${t('progress')}" max="${round.length}" value="${picks.length}">${picks.length}</progress></div>
+        <b>${pos+1} / ${round.length}</b>
+      </div>
+      <div class="exercise">
+        <p class="skill">${title()}</p>
+        <h1 id="prompt" tabindex="-1" class="${q.prompt[locale].length>24?'long':''}">${esc(q.prompt[locale])}</h1>
+        <div role="group" class="choices" aria-labelledby="prompt">
+          ${q.choices.map((item,i)=>`<button type="button" id="pick-${i}" data-action="pick" data-index="${i}"
+            aria-pressed="${choice===i}" class="option ${checked?(q.answer===i?'yes':choice===i?'no':'') : ''}" ${checked?'disabled':''}>
+            <span class="letter">${letter(i)}</span><span>${esc(item[locale])}</span>
+            ${checked && q.answer===i ? icon('check') : checked && choice===i ? icon('close') : ''}
+          </button>`).join('')}
+        </div>
+        ${checked?`<div class="feedback ${good?'ok':'help'}" tabindex="-1" id="feedback">
+          ${mascot}
+          <div><b>${good?t('correct'):t('rethink')}</b>
+          ${good?'':`<p>${t('solution',esc(q.choices[q.answer][locale]))}</p>`}
+          <p>${esc(q.explanation[locale])}</p></div>
+        </div>`:''}
+        <div class="advance"><button class="primary" id="advance" data-action="${checked?'next':'check'}"
+          ${choice===null?'disabled':''}>${!checked?t('check'):pos+1===round.length?t('show'):t('next')}</button></div>
+      </div>
+    </section>`;
+  }
+  function resultsView() {
+    const wrong = missed().length;
+    return `<section class="results">
+      <div class="cheer">
+        ${mascot}<h1 id="result" tabindex="-1">${wrong?t('done'):t('perfect')}</h1>
+        <p>${t('score',(round.length-wrong)+' / '+round.length)}</p>
+        <div class="buttons">
+          <button class="primary" data-action="${wrong?'missed':'another'}">${wrong?t('missed'):t('another')}</button>
+          <button class="secondary" data-action="home">${t('home')}</button>
+        </div>
+      </div>
+      <details><summary>${t('recap')}</summary>
+        <ol>${round.map((q,i)=>`<li>
+          <strong>${esc(q.prompt[locale])}</strong>
+          ${picks[i]!==q.answer?`<p>${t('yours',esc(q.choices[picks[i]][locale]))}</p>`:''}
+          <p class="solution">${t('solution',esc(q.choices[q.answer][locale]))}</p>
+          <p>${esc(q.explanation[locale])}</p>
+        </li>`).join('')}</ol>
+      </details>
+      <div class="after">
+        <button class="text" data-action="again">${icon('new')}${t('again')}</button>
+        <button class="text" data-action="print">${icon('print')}${t('print')} · ${t('count', questions.length)}</button>
+      </div>
+    </section>`;
+  }
+
+  // Print only fresh, unanswered content, never a captured quiz screen.
+  function paper() {
+    const lang = printEnglish ? 'en' : locale;
+    const sheetHeader = (key, l) => `<div class="paperhead">
+      <div><b>Learn with Jiyu</b><span>${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
+      <h1>${key?t('key','',l):esc(topic.title[l])}</h1>
+      <p>${key ? esc(topic.title[l]) : t('circle','',l)}</p>
+    </div>`;
+    const foot = `<div class="paperfoot">Learn with Jiyu <span>${code()}</span></div>`;
+    $('paper').innerHTML = `<section class="sheet" lang="${langTag(lang)}">
+      ${sheetHeader(false,lang)}
+      <ol>${questions.map(q=>`<li>
+        <strong>${esc(q.prompt[lang])}</strong>
+        <div class="alternatives">${q.choices.map((item,i)=>`<span><b>${letter(i)}</b> ${esc(item[lang])}</span>`).join('')}</div>
+      </li>`).join('')}</ol>${foot}</section>` +
+    (printKey?`<section class="sheet key" lang="${langTag(locale)}">
+      ${sheetHeader(true,locale)}
+      <ol>${questions.map(q=>`<li><strong lang="${langTag(lang)}">${letter(q.answer)}. ${esc(q.choices[q.answer][lang])}</strong>
+        <p>${esc(q.explanation[locale])}</p></li>`).join('')}</ol>${foot}</section>`:'');
+  }
+
+  function modal(name, body) {
+    dialog.innerHTML = `<div class="modalhead"><h2 id="dialog-title">${t(name)}</h2>
+      <button class="close" data-action="close" aria-label="${t('close')}">${icon('close')}</button></div>${body}`;
+    dialog.showModal();
+  }
+  function printDialog() {
+    modal('choosePrint',`<p>${title()} · ${t('count',questions.length)}</p>
+      <label class="checkrow"><input id="key" type="checkbox" ${printKey?'checked':''}>${t('answers')}</label>
+      ${locale!=='en'?`<label class="checkrow"><input id="en-paper" type="checkbox" ${printEnglish?'checked':''}>${t('englishPrint')}</label>`:''}
+      <p class="subtle">${t('printTip')}</p>
+      <button class="primary" data-action="sendPrint">${icon('print')}${t('print')}</button>`);
+  }
+  function reopenDialog() {
+    modal('reopen', `<form id="reopen" autocomplete="off">
+       <label for="read-code">${t('code')}</label>
+       <input id="read-code" placeholder="${code()}" autofocus spellcheck="false" maxlength="42" autocapitalize="characters" aria-describedby="error">
+       <p id="error" role="alert"></p>
+       <button type="submit" class="primary">${t('open')}</button>
+     </form><a class="legacy" href="fn1.html">${t('older')}</a>`);
+  }
+  function parentsDialog() {
+    modal('parents',`<h3>${t('unit')}</h3><p>${t('about')}</p>
+      <label for="district">${t('district')}</label>
+      <select id="district">
+        <option value="">${t('place')}</option>
+        ${boards.map(d=>`<option ${district===d?'selected':''}>${d}</option>`).join('')}
+      </select>
+      <p id="districtNote" role="status"></p>
+      <a id="schools" hidden rel="noreferrer" target="_blank"></a>
+      <a id="source" href="${esc(topic.source)}" rel="noreferrer" target="_blank">${t('bc')} · ${gradeLabel(topic.grade)} · ${t(topic.subject)}</a>
+      <p class="subtle">${t('private')}</p>
+      <a class="legacy" href="fn1.html">${t('older')}</a>`);
+    districtNote();
+  }
+  function districtNote() {
+    const directory = $('schools');
+    directory.hidden = !district;
+    if (district) {
+      // District is an allowlisted public board, never a typed name.
+      directory.href = 'https://studentsuccess.gov.bc.ca/schools/in-school-district/0'+district.slice(-2);
+      directory.textContent = t('schools')+' · '+district.split(' · ')[0];
+    }
+    $('districtNote').textContent = (district?district+' · ':'')+t('region');
+  }
+  dialog.addEventListener('submit', e=>{
+    e.preventDefault();
+    const input = $('read-code'), value = input.value.trim().toLowerCase();
+    if (/^fn1-[fam]-(?:\d{2,4})$/.test(value) && Number(value.split('-').pop()) > 0) {
+      // Only a validated, non-identifying worksheet id is passed to v3.
+      location.href = 'fn1.html#' + value.toUpperCase(); return;
+    }
+    const parts = /^j1-(g[0-7]-[a-z0-9-]+)-(\d{1,4})$/.exec(value);
+    const unit = parts && topics.find(item => item.id === parts[1]);
+    if (!unit || Number(parts[2]) < 1) {
+      $('error').textContent = t('invalid');
+      input.setAttribute('aria-invalid','true');
+      input.focus();
+      return;
+    }
+    select(unit,Number(parts[2]));
+    dialog.close();
+    render('start');
+    $('notice').textContent = title()+' · '+t('set',number);
+  });
+  function render(focusId, scrollTop=false) {
+    $('language').value = locale;
+    $('language').setAttribute('aria-label', t('lang'));
+    $('home').setAttribute('aria-label','Learn with Jiyu · '+t('grade'));
+    document.documentElement.lang = langTag(locale);
+    document.title = `Learn with Jiyu | ${screen==='choose'?t('place')+' · K–7':topic.title[locale]}`;
+    main.innerHTML = screen==='choose'?chooseView():screen==='practice'?practiceView():resultsView();
+    footer.innerHTML = screen==='choose'?`
+      <button class="text" data-action="reopen">${icon('paper')}${t('reopen')}</button>
+      <button class="text" data-action="parents">${icon('info')}${t('parents')}</button>`:'';
+    paper();
+    if (focusId) $(focusId)?.focus({ preventScroll: scrollTop });
+    if (scrollTop) window.scrollTo(0,0);
+  }
+  function leave() {
+    if (screen==='practice' && (picks.length || choice!==null)) {
+      modal('quit',`<p>${t('lose')}</p><div class="buttons">
+        <button class="primary" data-action="close" autofocus>${t('stay')}</button>
+        <button class="secondary" data-action="home">${t('finish')}</button>
+      </div>`);
+    } else {
+      clearRound();
+      render('headline',true);
+    }
+  }
+
+  $('home').addEventListener('click', event => { event.preventDefault(); leave(); });
+  document.addEventListener('change', event=>{
+    const { id, name, value } = event.target;
+    if (id === 'language') {
+      locale = value;
+      render();
+    } else if (name === 'grade') {
+      select(topics.find(x=>x.grade===Number(value)));
+      render(id);
+    } else if (name === 'skill') {
+      select(topics.find(x=>x.id===value));
+      render(id);
+    } else if (id === 'district') {
+      district = value;
+      districtNote();
+    } else if (id === 'key' || id === 'en-paper') {
+      if (id==='key') printKey=event.target.checked;
+      else printEnglish=event.target.checked;
+      paper();
+    }
+  });
+  document.addEventListener('click', event=>{
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled) return;
+    switch(button.dataset.action) {
+      case 'close': dialog.close(); break;
+      case 'parents': parentsDialog(); break;
+      case 'reopen': reopenDialog(); break;
+      case 'print': printDialog(); break;
+      case 'sendPrint':
+        dialog.close(); paper(); window.print(); break;
+      case 'new':
+        select(topic,nextSet());
+        render('new');
+        $('notice').textContent = t('set',number);
+        break;
+      case 'exit': leave(); break;
+      case 'start': start(); break;
+      case 'pick':
+        if (checked) return;
+        choice = Number(button.dataset.index);
+        document.querySelectorAll('.option').forEach(option=>option.setAttribute('aria-pressed',String(button===option)));
+        $('advance').disabled=false;
+        break;
+      case 'check':
+        if (choice===null || checked) return;
+        checked = true;
+        picks.push(choice);
+        render('feedback');
+        $('advance').scrollIntoView({block:'nearest'});
+        break;
+      case 'next':
+        if (!checked) return;
+        if (++pos < round.length) {
+          choice=null; checked=false;
+          render('prompt', true);
+        } else {
+          screen='results';
+          render('result', true);
+        }
+        break;
+      case 'home':
+        if (dialog.open) dialog.close();
+        clearRound();
+        render('headline', true);
+        break;
+      case 'missed': start(missed()); break;
+      case 'another': select(topic, nextSet()); start(); break;
+      case 'again': start(round); break;
+    }
+  });
+
+  render();
+})();

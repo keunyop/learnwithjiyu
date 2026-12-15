@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>Learn with Jiyu · responsive checks</title>
+<style>body{font:15px sans-serif}iframe{display:inline-block;vertical-align:top;border:1px solid red}#mobile{display:flex;flex-wrap:wrap;gap:8px}#results{white-space:pre-wrap}</style>
+<div><a href="index.html">Desktop</a> | <button onclick="validate()">Validate 4 languages by grade and viewport + paper</button></div>
+<p>Run from a local HTTP origin. This checks layout, not printer hardware.</p><pre id="results">Ready</pre>
+<div id="mobile"><iframe title="320 phone" src="index.html" width="320" height="680"></iframe><iframe title="390 phone" src="index.html" width="390" height="844"></iframe><iframe title="Tablet" src="index.html" width="768" height="1024"></iframe></div>
+<iframe title="Letter" id="letter" src="index.html" width="696" height="1000"></iframe>
+<script>
+const $=id=>document.getElementById(id);
+function initPrint(){
+ const doc=$('letter').contentDocument;
+ const css=Array.from(doc.styleSheets[0].cssRules).filter(x=>x.media?.mediaText==='print')[0];
+ const copy=doc.createElement('style');
+ copy.innerHTML=Array.from(css.cssRules,r=>r.cssText).join('\n');
+ doc.head.appendChild(copy);
+}
+window.addEventListener('load',initPrint);
+function validate(){
+ const errors=[];let count=0,pages=0,max=0,which='';
+ // English, Korean, Japanese and Simplified Chinese; eight grades per viewport.
+ for(const frame of document.querySelectorAll('iframe')) {
+ const d=frame.contentDocument, w=frame.contentWindow;
+ const set=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:true}))};
+ for(const lang of ['en','ko','ja','zh']){
+ set(d.getElementById('language'),lang);
+ if(frame.id!=='letter') {
+ for(let g=0;g<8;g++){
+ d.getElementById('grade-'+g).click();
+ count++;
+ if(d.documentElement.scrollWidth>w.innerWidth)errors.push([w.innerWidth,lang,g,'width',d.documentElement.scrollWidth]);
+ for(const el of d.querySelectorAll('.unit,.grades span,.option,.buttons button,.bar')){
+ if(el.scrollWidth>el.clientWidth+1)errors.push([w.innerWidth,lang,g,el.className,el.scrollWidth,el.clientWidth]);
+ }
+ }
+ } else {
+ // First two sets of each skill. Clamp to Letter height after print margins.
+ for(const unit of w.JIYU_CONTENT) {
+ d.getElementById('grade-'+unit.grade).click(); d.getElementById(unit.id).click();
+ for(let s=0;s<2;s++){
+ const h=Array.from(d.querySelectorAll('.sheet'),x=>x.scrollHeight);
+ pages+=h.length;
+ if(Math.max(...h)>max){ max=Math.max(...h);which=lang+' '+unit.id; }
+ if(h.some(v=>v>955))errors.push([lang,unit.id,s,h.join('/')]);
+ d.querySelector('#new').click();
+ }
+ }
+ }
+ }
+ set(d.getElementById('language'),'en');d.getElementById('grade-3').click();
+ }
+ $('results').textContent=JSON.stringify({passed: count===96 && pages===400 && max>0 && !errors.length,count,pages,max,which,errors},null,2);
+}
+</script>
