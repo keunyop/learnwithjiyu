@@ -87,6 +87,15 @@
       <img class="scene" src="coast.svg" alt="${t('friend')}" width="720" height="290">
     </section>
     <section class="chooser">
+      <div class="district">
+        <label for="district">${t('district')}</label>
+        <select id="district" aria-describedby="districtNote">
+          <option value="">${t('allDistricts')}</option>
+          ${boards.map(d=>`<option ${district===d?'selected':''}>${d}</option>`).join('')}
+        </select>
+        <p id="districtNote" class="subtle">${t('region')}</p>
+        <a id="schools" hidden rel="noreferrer" target="_blank"></a>
+      </div>
       <fieldset><legend>${t('grade')}</legend><div class="grades">
         ${Array.from({length:8},(_,g)=>`<label>
           <input type="radio" id="grade-${g}" name="grade" value="${g}" aria-label="${gradeLabel(g)}" ${topic.grade===g?'checked':''}>
@@ -214,27 +223,22 @@
   }
   function parentsDialog() {
     modal('parents',`<h3>${t('unit')}</h3><p>${t('about')}</p>
-      <label for="district">${t('district')}</label>
-      <select id="district">
-        <option value="">${t('place')}</option>
-        ${boards.map(d=>`<option ${district===d?'selected':''}>${d}</option>`).join('')}
-      </select>
-      <p id="districtNote" role="status"></p>
-      <a id="schools" hidden rel="noreferrer" target="_blank"></a>
       <a id="source" href="${esc(topic.source)}" rel="noreferrer" target="_blank">${t('bc')} · ${gradeLabel(topic.grade)} · ${t(topic.subject)}</a>
       <p class="subtle">${t('private')}</p>
       <a class="legacy" href="fn1.html">${t('older')}</a>`);
-    districtNote();
   }
-  function districtNote() {
+  function updateDirectory() {
     const directory = $('schools');
     directory.hidden = !district;
     if (district) {
       // District is an allowlisted public board, never a typed name.
       directory.href = 'https://studentsuccess.gov.bc.ca/schools/in-school-district/0'+district.slice(-2);
-      directory.textContent = t('schools')+' · '+district.split(' · ')[0];
+      directory.textContent = t('schools');
+      directory.setAttribute('aria-label', t('schools')+' · '+district);
+    } else {
+      directory.removeAttribute('href');
+      directory.removeAttribute('aria-label');
     }
-    $('districtNote').textContent = (district?district+' · ':'')+t('region');
   }
   dialog.addEventListener('submit', e=>{
     e.preventDefault();
@@ -263,6 +267,7 @@
     document.documentElement.lang = langTag(locale);
     document.title = `Learn with Jiyu | ${screen==='choose'?t('place')+' · K–7':topic.title[locale]}`;
     main.innerHTML = screen==='choose'?chooseView():screen==='practice'?practiceView():resultsView();
+    if (screen==='choose') updateDirectory();
     footer.innerHTML = screen==='choose'?`
       <button class="text" data-action="reopen">${icon('paper')}${t('reopen')}</button>
       <button class="text" data-action="parents">${icon('info')}${t('parents')}</button>`:'';
@@ -295,8 +300,8 @@
       select(topics.find(x=>x.id===value));
       render(id);
     } else if (id === 'district') {
-      district = value;
-      districtNote();
+      district = boards.includes(value) ? value : '';
+      updateDirectory();
     } else if (id === 'key' || id === 'en-paper') {
       if (id==='key') printKey=event.target.checked;
       else printEnglish=event.target.checked;

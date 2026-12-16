@@ -51,8 +51,9 @@ window.JIYU_LABELS = {
   private: ['No account. Answers stay on this page and clear when you reload. Keep the printed code to reopen the same questions.', '가입할 필요가 없어요. 답은 이 화면에서만 쓰고 새로고침하면 사라집니다. 같은 문제를 다시 열려면 인쇄된 코드를 보관하세요.', '登録は不要です。回答はこの画面のみで扱い、再読み込みで消えます。印刷したコードで同じ問題を開けます。', '无需注册。答案只在当前页面使用，刷新即清除。保留纸上的代码即可重新打开相同题目。'],
   bc: ['BC curriculum', 'BC 교육과정', 'BC州のカリキュラム', '卑诗省课程大纲'],
   unit: ['Match this week’s schoolwork', '이번 주 수업에 맞추기', '今週の授業に合わせる', '匹配本周课堂内容'],
-  district: ['School district (optional)', '교육청 선택 (선택 사항)', '学区（任意）', '学区（可选）'],
-  region: ['BC curriculum. This choice is not saved and does not change the questions.', 'BC 교육과정을 따릅니다. 교육청은 저장되지 않으며 문제도 바뀌지 않아요.', 'BC州の学習内容です。学区の選択は保存されず、問題は変わりません。', '依据卑诗省课程大纲。学区选择不会保存，也不会改变题目。'],
+  district: ['School district (optional)', '교육청 (선택 사항)', '学区（任意）', '学区（可选）'],
+  allDistricts: ['All Metro Vancouver', '메트로 밴쿠버 전체', 'メトロバンクーバー全域', '大温哥华地区全部学区'],
+  region: ['Find local schools. Your worksheet stays the same.', '학교 목록만 바뀌고 학습지는 그대로예요.', '学校一覧だけが変わり、問題は同じです。', '仅切换学校名单，不影响练习题。'],
   progress: ['Questions answered', '푼 문제 수', '解答した問題数', '已答题数'],
   schools: ['School directory', '학교 목록', '学校一覧', '学校目录'],
 };

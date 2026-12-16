@@ -23,14 +23,23 @@ function validate(){
  for(const lang of ['en','ko','ja','zh']){
  set(d.getElementById('language'),lang);
  if(frame.id!=='letter') {
+ // The optional district choice must not change a worksheet, including its code or answer key.
+ const district=()=>d.getElementById('district'), schools=()=>d.getElementById('schools');
+ const sheet=d.getElementById('paper').innerHTML;
+ if(!district()?.labels.length || district().options.length!==13 || district().required)errors.push([lang,'district label/choices']);
+ set(district(),'Burnaby · SD41');
+ if(schools().hidden || !schools().href.endsWith('/041') || sheet!==d.getElementById('paper').innerHTML)errors.push([lang,'district scope']);
  for(let g=0;g<8;g++){
  d.getElementById('grade-'+g).click();
+ if(district().value!=='Burnaby · SD41')errors.push([lang,g,'district lost']);
  count++;
  if(d.documentElement.scrollWidth>w.innerWidth)errors.push([w.innerWidth,lang,g,'width',d.documentElement.scrollWidth]);
- for(const el of d.querySelectorAll('.unit,.grades span,.option,.buttons button,.bar')){
+ for(const el of d.querySelectorAll('.district,.unit,.grades span,.option,.buttons button,.bar')){
  if(el.scrollWidth>el.clientWidth+1)errors.push([w.innerWidth,lang,g,el.className,el.scrollWidth,el.clientWidth]);
  }
  }
+ set(district(),'');
+ if(!schools().hidden || schools().hasAttribute('href'))errors.push([lang,'district clear']);
  } else {
  // First two sets of each skill. Clamp to Letter height after print margins.
  for(const unit of w.JIYU_CONTENT) {
