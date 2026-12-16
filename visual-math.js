@@ -16,6 +16,173 @@
   const missing = L('Find the missing number','빈칸을 채워요','空欄をうめよう','填出缺少的数');
   const apply = L('Put it to work','생활 속에 적용해요','生活に生かそう','解决实际问题');
 
+  function lessonModel(scene,lang) {
+    const {view,values:v,alt,caption}=scene;
+    const [a,b,c,d,k,s]=v;
+    let describe=alt[lang] || caption[lang];
+    if(view==='digit') {
+      const place=a.replace('.','').length-b;
+      describe=fmt(L('@0. Marked digit: number @1 from the left, ignoring the decimal point.',
+        '@0. 소수점을 제외하고 왼쪽에서 @1번째 숫자에 표시했어요.',
+        '@0。小数点を数えず、左から@1番目の数字が印です。','@0。不计小数点，标出从左往右数第@1个数字。'),a,place)[lang];
+    }
+    if(view==='division') describe+='; '+v.join(' ');
+    const picture=(body,h=68)=>xml(describe,body,h);
+    const poly=(pts,fill=ice)=>'<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" stroke="'+ink+'" fill="'+fill+'"/>';
+    const single=(width,items,y=38,size=17)=>{
+      const w=width/items.length;
+      return items.map((text,i)=>label(144-width/2+(i+.5)*w,y,text,Math.min(size,Math.floor(w*1.55/String(text).length)))).join('');
+    };
+    const ribbons=(x,y,w,h,n,on)=>{
+      const step=w/n;
+      return box(x,y,w,h)+ (on?box(x,y,on*step,h,mint):'')+
+        repeat(n-1,j=>line(x+(j+1)*step,y,x+(j+1)*step,y+h,ink,1))+
+        repeat(on,j=>line(x+(j+.23)*step,y+h-3,x+(j+.77)*step,y+3,teal,1));
+    };
+    switch(view) {
+      case 'digit': {
+        const chars=a.split(''),w=Math.min(27,272/chars.length);
+        const position=chars.length-b-1-(c&&b>=c?1:0),x=144-w*chars.length/2;
+        return picture(repeat(chars.length,i=>box(x+i*w,6,w,36,i===position?gold:white,1)+label(x+(i+.5)*w,32,chars[i],21)+
+          (i===position?line(x+i*w+3,47,x+(i+1)*w-3,47,ink,3):'')),52);
+      }
+      case 'frac':
+        return picture(stack(97,a,b)+label(144,41,'=',20)+box(170,17,72,34,white,4,teal)+label(205,41,'?',22));
+      case 'bars':return picture(strip([a,c],6)+strip([b,c],39));
+      case 'axis':
+        return picture(line(15,25,273,25)+repeat(b+1,i=>line(15+i*258/b,18,15+i*258/b,32))+
+          dot(15+258*a/b,25,5,teal)+label(15,53,'0')+label(144,53,'½')+label(273,53,'1'),58);
+      case 'columns': {
+        const w=23,m=Math.max(a.length,c.length),left=144-w*m/2;
+        const row=(value,y)=>value.split('').map((ch,i)=>label(left+(m-value.length+i+.5)*w,y,ch,20)).join('');
+        return picture(repeat(m,i=>box(left+i*w,3,w,52,i%2?ice:white,0,'#95aba8'))+
+          label(left-18,47,b,20)+row(a,23)+row(c,47)+line(left-30,57,144+w*m/2,57,ink,2),61);
+      }
+      case 'frames': {
+        const total=a+b,each=(i,x,y)=>box(x,y,22,21,i<a?mint:i<total?white:ice)+
+          (i<total?dot(x+11,y+10,5,i<a?ink:white):'')+
+          (!c&&i<a?line(x+4,y+17,x+18,y+4,ink,2.2):'');
+        return picture(label(19,36,c?'+':'−',21)+repeat(20,i=>each(i,38+(i%10)*23,5+Math.floor(i/10)*24)),55);
+      }
+      case 'groups': {
+        if(!c) return picture(box(12,5,264,26,ice,3)+label(144,24,a*b,18)+
+          repeat(a,j=>box(12+j*264/a,34,264/a,25)+label(12+(j+.5)*264/a,52,'?',15)),62);
+        const w=Math.min(23,224/b),h=Math.min(14,61/a);
+        return picture(repeat(a,i=>repeat(b,j=>dot(144+(j-(b-1)/2)*w,34+(i-(a-1)/2)*h,Math.min(4.7,h*.38),teal))));
+      }
+      case 'division':
+      case 'tokens': {
+        const text=v.join(' ');
+        return picture(box(10,4,268,44,ice,6)+label(144,33,text,Math.min(23,Math.floor(408/text.length))),52);
+      }
+      case 'balance': return picture(box(27,8,100,31,ice,5)+box(161,8,100,31,ice,5)+label(77,30,a,18)+label(211,30,b,18)+
+        line(18,41,270,41,ink,3)+poly([[144,41],[125,62],[163,62]],gold));
+      case 'tally': return picture(single(262,[a,'×',b,'=',c],32,21),44);
+      case 'sequence': {
+        // The target isn't always term five. Mark any skipped terms explicitly.
+        const target=scene.data[2],gap=target>5?23:0,w=(272-gap)/5;
+        const table=repeat(5,i=>{
+          const x=8+i*w+(i===4?gap:0),cx=x+w/2;
+          return box(x,3,w,24,ice)+box(x,27,w,35)+
+            label(cx,21,'#'+(i===4?target:i+1),15)+label(cx,51,i===4?'?':v[i],18);
+        });
+        return picture(table+(gap?label(8+4*w+gap/2,39,'…',16):''));
+      }
+      case 'tree': return picture(v.map((num,i)=>{
+        const x=80+i*128;
+        return label(x,18,num,19)+line(x,23,x-31,39)+line(x,23,x+31,39)+
+          [-31,31].map(dx=>box(x+dx-16,39,32,24,white,3)+label(x+dx,57,'?',16)).join('');
+      }).join(''));
+      case 'ratio': return picture(repeat(4,i=>box(67+(i%2)*77,3+31*Math.floor(i/2),77,31,i<2?ice:white)+
+        label(105+(i%2)*77,24+31*Math.floor(i/2),v[i],18)));
+      case 'hundred': return picture(repeat(10,i=>ribbons(11,5+5.6*i,133,5.6,10,Math.min(10,Math.max(0,a-i*10))))+
+        label(209,40,describe,18));
+      case 'clock': {
+        const pos=(unit,r)=>[112+Math.sin(2*Math.PI*unit)*r,34-Math.cos(2*Math.PI*unit)*r];
+        return picture(dot(112,34,31,white)+repeat(60,j=>line(...pos(j/60,j%5===0?24:28),...pos(j/60,30),ink,j%5===0?1.7:.75))+
+          line(112,34,...pos((a*60+b)/720,15),ink,3)+line(112,34,...pos(b/60,25),teal,1.6)+dot(112,34,1.8,ink)+label(208,39,describe,17));
+      }
+      case 'timeline':return picture(line(36,19,252,19)+dot(36,19,5,teal)+dot(252,19,5,teal)+
+        label(36,46,a,16)+label(252,46,b,16)+label(144,46,'? min'),52);
+      case 'cash':return picture(v.map((text,i)=>{
+        const w=270/v.length,x=9+i*w;
+        return box(x+2,8,w-4,36,i===0?ice:white,4)+label(x+w/2,32,text,17);
+      }).join(''),51);
+      case 'poly':return picture(v.map((n,i)=>{
+        const x=v.length===1?144:87+114*i;
+        return poly(Array.from({length:n},(_,j)=>{
+          const radius=v.length===2&&i===1&&j!==0?22:30;
+          return [x+radius*Math.sin(2*Math.PI*j/n),34-radius*Math.cos(2*Math.PI*j/n)];
+        }));
+      }).join(''));
+      case 'edge':
+        return picture(poly([[61,8],[227,8],[227,55],...(c?[[164,55],[164,34],[61,34]]:[[61,55]])])+
+          label(147,25,a,15)+label(246,36,b,15)+(c?label(101,51,c,15)+label(149,51,d,14):''));
+      case 'mirror': return picture(line(48,23,240,23)+dot(48,23,6,teal)+dot(240,23,6,white)+
+        repeat(4,i=>line(144,1+10*i,144,6+10*i,ink,1.4))+label(b?95:144,b?45:62,b?a:2*a,17));
+      case 'height': {
+        const pts=d===0?[[74,53],[226,53],[113,9]]:d===1?[[48,53],[217,53],[244,9],[75,9]]:[[42,53],[246,53],[206,9],[99,9]];
+        const x=pts[pts.length-1][0];
+        return picture(poly(pts)+line(x,9,x,53,teal)+line(x,45,x+8,45)+line(x+8,45,x+8,53)+
+          label(147,49,a,14)+label(x+13,28,c,14)+(d===2?label(158,23,b,14):''));
+      }
+      case 'angle': {
+        const rad=a*Math.PI/180;
+        return picture(line(98,54,151,54,ink,2)+line(98,54,98+48*Math.cos(rad),54-48*Math.sin(rad),ink,2)+label(213,39,a+'°',21));
+      }
+      case 'triangle': {
+        const scale=50/Math.max(a,b,c), x=(a*a+b*b-c*c)/(2*a),y=Math.sqrt(b*b-x*x);
+        const left=144-a*scale/2, peak=left+x*scale;
+        return picture(poly([[left,49],[left+a*scale,49],[peak,49-y*scale]])+label(144,64,a,15)+label(left-13,28,b,15)+label(left+a*scale+13,28,c,15));
+      }
+      case 'circle':return picture(dot(121,34,31,ice)+dot(121,34,2,ink)+line(121,34,152,34)+label(187,40,'r = '+a));
+      case 'solid': {
+        const form=d?box(95,14,84,36,ice)+
+          '<ellipse cx="137" cy="50" rx="42" ry="10" fill="'+ice+'" stroke="'+ink+'"/><ellipse cx="137" cy="14" rx="42" ry="10" fill="white" stroke="'+ink+'"/>'+
+          line(137,14,179,14)+label(213,19,'r = '+a,15)+label(204,51,'h = '+c,15):
+          poly([[87,19],[163,19],[163,48],[87,48]])+poly([[87,19],[115,5],[191,5],[163,19]],white)+
+          poly([[163,19],[191,5],[191,34],[163,48]],mint)+label(122,64,a,15)+label(190,52,b,15)+label(70,38,c,15);
+        return picture(form);
+      }
+      case 'moves': {
+        const shape=(x,text)=>poly([[x,38],[x+18,8],[x+40,38]])+dot(x,38,3.2,teal)+label(x+14,58,'A: '+text,15);
+        return picture(shape(24,a)+line(80,27,198,27)+poly([[198,27],[189,23],[189,31]],ink)+label(135,18,b)+
+          (c?line(197,43,95,43)+poly([[94,43],[103,39],[103,47]],ink)+label(146,62,c):'')+shape(222,'?'));
+      }
+      case 'coordinate': {
+        const sx=x=>144+x*11,sy=y=>34-y*5.65;
+        return picture(repeat(11,j=>line(sx(j-5),sy(-5),sx(j-5),sy(5),j===5?ink:'#8aa6a2',j===5?1.6:.8)+
+          line(sx(-5),sy(j-5),sx(5),sy(j-5),j===5?ink:'#8aa6a2',j===5?1.6:.8))+
+          label(230,39,'x',16)+label(228,14,'y ↑',13)+dot(sx(a),sy(b),3.7,teal)+
+          label(72,39,'−5',13)+label(211,39,'5',13)+label(73,12,'5',12)+label(73,65,'−5',12));
+      }
+      case 'graph': {
+        const y=n=>54-n*5;
+        const axes=repeat(4,j=>line(40,y(j*2+1),251,y(j*2+1),'#b6cbc7',.7))+repeat(5,j=>line(40,y(j*2),251,y(j*2),'#8aa6a2',1)+label(22,y(j*2)+4,j*2*s,12));
+        if(k===6) return picture(axes+line(65,y(c),111,y(a))+line(111,y(a),165,y(b))+line(165,y(b),218,y(d))+
+          [c,a,b,d].map((n,j)=>dot([65,111,165,218][j],y(n),3,teal)).join('')+label(111,66,'A',13)+label(165,66,'B',13));
+        const bar=(x,n,fill)=>box(x-14,y(n),28,54-y(n),fill);
+        return picture(axes+bar(83,a,mint)+bar(k===4?195:115,b,gold)+label(83,66,'A',13)+label(k===4?195:115,66,'B',13)+
+          (k===5?bar(173,c,mint)+bar(205,d,gold):''));
+      }
+      case 'pie': {
+        const t=b*Math.PI/50;
+        return picture(dot(91,34,30,white)+'<path d="M91 34V4A30 30 0 '+(b>50?1:0)+' 1 '+(91+30*Math.sin(t))+' '+(34-30*Math.cos(t))+'Z" fill="'+mint+'" stroke="'+ink+'"/>'+
+          label(188,41,b+'% × '+a,18));
+      }
+      case 'event':return picture(box(18,3,252,28,ice)+box(18,31,252,31)+line(144,3,144,62)+
+        single(252,[a[lang],b[lang]],23,15)+single(252,[c,d],52,18));
+      default: throw Error('Unknown lesson visual: '+view);
+    }
+  }
+
+  function adaptLesson(q,i) {
+    const phase=[L('Read the model','그림을 살펴봐요','図を読もう','读图示'),
+      L('Try it yourself','스스로 풀어요','自分で解こう','自己试一试'),explain][Math.floor(i/2)];
+    return item(q,q.scene.caption,q.scene,phase,'write',i>=4?{style:'lines',
+      prompt:L('How did you decide?', '어떻게 구했나요?', 'どう考えたのかな？','你是怎么想的？')}:undefined);
+  }
+
   function fractions(level,set) {
     const easy = level==='guided', hard = level==='challenge';
     // Separate streams for model values and the position of correct choices.
@@ -130,10 +297,44 @@
   function render(q,lang='en',answerKey=false) {
     const v=answerKey && q.visualSolution || q.visual;
     const say=(phrase,...args)=>fmt(phrase,...args)[lang];
+    if (v.kind==='lesson') return lessonModel(v,lang);
     if (v.kind==='bars') {
       const desc=L('Top: @0 of @1 shaded. Bottom: @2 of @3 shaded.','위 @1칸 중 @0칸, 아래 @3칸 중 @2칸이 칠해져 있어요.',
         '上は@1ますのうち@0ます、下は@3ますのうち@2ますがぬってあります。','上条@1格中涂了@0格，下条@3格中涂了@2格。');
       return xml(say(desc,...v.top,...v.bottom),strip(v.top,6)+strip(v.bottom,39));
+    }
+    if (v.kind==='whole-bars') {
+      const {d,filled,total}=v;
+      const width=(278-(total-1)*6)/total, step=width/d;
+      const words=L('@0 equal bars, @1 parts per bar. @2 parts shaded in order.',
+        '같은 크기의 막대 @0개가 각각 @1칸으로 나뉘고, 왼쪽부터 @2칸이 칠해져 있어요.',
+        '同じ長さの棒@0本がそれぞれ@1等分され、左から@2区画ぬってあります。',
+        '@0根等长的条，每根分成@1份，从左起涂了@2份。');
+      return xml(say(words,total,d,filled),repeat(total,k=>{
+        const x=5+k*(width+6), shaded=Math.max(0,Math.min(d,filled-k*d));
+        return box(x,8,width,32)+(shaded?box(x,8,shaded*step,32,mint):'')+
+          repeat(d-1,j=>line(x+(j+1)*step,8,x+(j+1)*step,40,ink,1.1))+
+          repeat(shaded,j=>line(x+(j+.2)*step,35,x+(j+.8)*step,13,teal,1.1));
+      }),48);
+    }
+    if (v.kind==='unit-line') {
+      const {start,d,mark}=v;
+      const base=say(L('@0 to @1 in @2 equal steps.', '@0에서 @1까지 @2등분한 수직선.',
+        '@0から@1まで@2等分した数直線。','从@0到@1分成@2等份的数轴。'),start,start+1,d);
+      const alt=mark===null?'':say(L(' Point @0 steps after @1.', ' @1에서 오른쪽으로 @0칸에 점.',
+        ' @1から右に@0目盛りの点。',' 点在@1右侧第@0格。'),mark,start);
+      return xml(base+alt,line(16,20,272,20)+repeat(d+1,j=>{
+        const x=16+256*j/d, h=j===0||j===d ? 11 : 7;
+        return line(x,20-h,x,20+h)+ (j===mark ? dot(x,20,6,teal) : '');
+      })+label(16,49,start)+label(272,49,start+1),55);
+    }
+    if (v.kind==='mixed-equation') {
+      const {whole,numerator,d,other}=v;
+      const abb=q.visual.other===null, x=abb?66:176;
+      const mark=whole===null?box(x-17,20,34,28,white,4,teal):label(x,43,whole,25);
+      const lhs=(whole??'?')+' '+(numerator??'?')+'/'+d, rhs=(other??'?')+'/'+d;
+      return xml(abb?lhs+' = '+rhs:rhs+' = '+lhs,mark+stack(x+43,numerator,d)+
+        label(144,42,'=',24)+stack(abb?202:86,other,d));
     }
     if (v.kind==='fraction') {
       const [a,b,c,d]=v.terms;
@@ -146,11 +347,17 @@
       return xml(say(desc,rows,cols,filled),repeat(rows,r=>repeat(cols,c=>
         box(x+c*w+1,3+r*w,w-2,w-2,c<filled?mint:white,1.5))));
     }
+    if(v.kind==="primary") return primaryDiagram(v,lang);
     return otherModel(v,lang,say);
   }
   function generate(id,level='standard',set=1) {
     const base=window.JIYU_VARIANTS.generate(id,'choose',level,set);
     if (id==='g5-fractions') return fractions(level,set);
+    if (base[0]?.scene?.kind==='lesson') return base.map(adaptLesson);
+    if(base[0]?.primary) return base.map(q=>{
+      const v=q.primary;
+      return item(q,v.visualCue||v.cue,v,v.section,v.choice?"choose":"write",v.followUp);
+    });
     return base.map((q,i)=>adapt(q,id,i,level));
   }
   window.JIYU_VISUAL_MATH={generate,render};
@@ -279,6 +486,39 @@
         const task=hard ? fmt(L('@0: @1. @2', '@0: @1. @2', '@0は@1。@2','@0是@1。@2'),measure,a+(v.edge?' cm':' cm²'),direction):direction;
         return make(task,v,pair===2?explain:model,pair===2?follow(q.explanation):undefined);
       }
+      case 'g6-mixed': {
+        const {w,r,d}=q.parts, n=w*d+r;
+        const names=[model,L('Draw the amount','양을 그림으로 나타내요','図に表そう','画一画'),explain];
+        const bars=filled=>({kind:'whole-bars',total:w+1,d,filled});
+        const track=mark=>({kind:'unit-line',start:w,d,mark});
+        const mixed=(whole,numerator,other)=>({kind:'mixed-equation',whole,numerator,d,other});
+        const converted=mixed(w,r,n);
+        const amount=n+'/'+d, value=w+' '+r+'/'+d;
+        if(i===0) return make(L('One bar is one whole. Write the shaded amount as a mixed number.',
+          '막대 하나가 1이에요. 칠한 양을 대분수로 써요.','棒1本が1です。ぬった量を帯分数で書こう。','每条表示1。用带分数写出涂色的量。'),
+          bars(n),names[0]);
+        if(i===1) return make(L('Write the point as an improper fraction.', '점이 나타내는 수를 가분수로 써요.',
+          '点が表す数を仮分数で書こう。','用假分数写出这个点表示的数。'),track(r),names[0]);
+        if(i===2) {
+          const ask=fmt(L('Shade @0. Write it as a mixed number.', '@0만큼 칠하고 대분수로 써요.',
+            '@0の分をぬり、帯分数で書こう。','涂出 @0，再写成带分数。'),amount);
+          return {...make(ask,bars(0),names[1]),onlinePrompt:q.prompt,visualSolution:bars(n)};
+        }
+        if(i===3) {
+          const ask=fmt(L('Mark @0. Write it as an improper fraction.', '@0 위치에 점을 찍고 가분수로 써요.',
+            '@0に点を打ち、仮分数で書こう。','标出 @0，再写成假分数。'),value);
+          return {...make(ask,track(null),names[1]),onlinePrompt:q.prompt,visualSolution:track(r)};
+        }
+        if(i===4) return {...item(q,L('Complete the mixed number.','대분수를 완성해요.','帯分数を完成させよう。','补全带分数。'),
+          mixed(null,null,n),names[2],'embedded',follow(S(n+' = '+w+' × '+d+' + '+r+'.'),
+            L('Show how you grouped the pieces.', '어떻게 묶었는지 식으로 써요.', 'どうまとめたか式で示そう。','用算式说明你是怎样分组的。'))),
+          visualSolution:converted};
+        return {...item(q,L('Complete the improper fraction.','가분수를 완성해요.','仮分数を完成させよう。','补全假分数。'),
+          mixed(w,r,null),names[2],'embedded'),
+          onlinePrompt:q.prompt, visualSolution:converted,
+          followUp:follow(S(w+' × '+d+' = '+(w*d)+'.'),L('How many parts make up the whole units?',
+            '자연수 부분은 몇 조각인가요?', '整数部分は何こ分かな？','整数部分一共有多少份？'))};
+      }
       case 'g6-percent': {
         const off=p.includes('off');
         const prompt=off?L('What is the sale price?', '할인 후 가격은 얼마인가요?', '値引き後の価格は？', '降价后多少钱？'):
@@ -355,6 +595,173 @@
     });
     return body;
   }
+  // Primary models use strokes, not colour alone. Each SVG has a text equivalent.
+  function primaryDiagram(v,lang) {
+    const {a,b,row,desc}=v;
+    const card=(body,h=68)=>xml(desc[lang],body,h);
+    const path=(d,fill=ice,w=1.8)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+ink+'" stroke-width="'+w+'"/>';
+    const group=(x,y,s,body)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+body+'</g>';
+    const ellipse=(y,fill)=>'<ellipse cx="0" cy="'+y+'" rx="18" ry="6" stroke="'+ink+'" fill="'+fill+'"/>';
+    const dash=d=>'<path d="'+d+'" fill="none" stroke="'+ink+'" stroke-dasharray="3 3"/>';
+    const token=(t,x,y,s=1)=>{
+      const body=t==="●"?dot(0,0,10,mint):t==="▲"?path("M0 -11L11 9H-11Z",white):
+        t==="■"?box(-9,-9,18,18,gold):label(0,7,t,23);
+      return group(x,y,s,body);
+    };
+    function form(j) {
+      if (j===0) return dot(0,0,21,ice);
+      if (j===1) return path("M0 -23L24 18H-24Z");
+      if (j===2) return box(-19,-19,38,38,ice);
+      if (j===3) return box(-28,-15,56,30,ice);
+      if (j===4) return dot(0,0,22,ice)+path("M-22 0Q0 16 22 0","none",1.3)+dash("M-22 0Q0 -16 22 0");
+      if (j===5) return path("M-18 -17V17C-18 25 18 25 18 17V-17Z")+ellipse(-17,white)+dash("M-18 17Q0 5 18 17");
+      if (j===7) return path("M0 -25L-18 16C-18 25 18 25 18 16Z")+dash("M-18 16Q0 3 18 16");
+      if (j===9) return path("M-25 20L-10 -11L16 -23L31 8L5 20Z")+path("M-10 -11L5 20L31 8L16 -23Z",mint)+dash("M-25 20L1 8L31 8M1 8L16 -23");
+      if (j===10) return path("M0 -25L-29 20H14L29 5Z")+path("M0 -25L14 20L29 5Z",mint)+dash("M-29 20L-14 5H29M-14 5L0 -25");
+      const w=j===6?34:52,h=j===6?34:24,x=-w/2-6,y=-h/2+6;
+      return box(x,y,w,h,ice)+path("M"+x+" "+y+"l12 -12h"+w+"l-12 12Z",white)+
+        path("M"+(x+w)+" "+y+"l12 -12v"+h+"l-12 12Z",mint)+dash("M"+(x+12)+" "+(y-12)+"v"+h+"h"+w+"M"+(x+12)+" "+(y+h-12)+"l-12 12");
+    }
+    switch(v.type) {
+      case "graph": case "compare": {
+        if(v.table) return card(["X","Y"].map((l,i)=>box(46+98*i,4,98,28,ice)+box(46+98*i,32,98,31)+label(95+98*i,24,l)+label(95+98*i,54,[a,b][i])).join(""));
+        const shape=(i,n)=>{
+          const y=i*31+18;
+          const t=label(18,y+6,i?"Y":"X");
+          if(v.type==="compare"){
+            if(v.attr===0) return t+repeat(n,j=>box(38+32*j,y-11,32,22,j%2?ice:mint,1));
+            if(v.attr===1) return t+repeat(n,j=>group(52+j*34,y,0.9,dot(0,-7,5,white)+path("M-9 -4H9L13 11H-13Z",mint)));
+            return t+repeat(n,j=>group(52+j*34,y,1,path("M-12 -10H12L8 10H-8Z",ice)+line(-8,-5,8,-5,teal,2)));
+          }
+          if(v.bar) return t+repeat(n,j=>box(38+j*23,y-10,23,20,i?ice:mint)+line(42+j*23,y+7,56+j*23,y-7,ink,1));
+          return t+repeat(n,j=>token(i?"▲":"●",49+j*23,y,0.88));
+        };
+        return card(line(33,3,33,64,ink,2)+shape(0,a)+shape(1,b));
+      }
+      case "bag": case "symbols": {
+        const w=Math.min(35,264/row.length);
+        return card((v.type==="bag"?box(4,4,280,46,ice,18):"")+row.map((t,i)=>{
+          const x=144+(i-(row.length-1)/2)*w;
+          return (v.type==="bag"||t==="?"?box(x-w*.44,12,w*.88,30,white,4):"")+token(t,x,27,Math.min(1,w/28));
+        }).join(""),54);
+      }
+      case "coin": {
+        const t=desc[lang], w=Math.max(44,Math.min(220,t.length*16+28));
+        return card(dot(144,33,30,'#fff0ca')+dot(144,33,24,'#fff0ca')+box(144-w/2,18,w,30,white,5,teal)+label(144,39,t,18));
+      }
+      case "cash": {
+        const w=Math.min(54,282/v.parts.length);
+        return card(v.parts.map((n,i)=>{
+          const x=144+(i-(v.parts.length-1)/2)*w;
+          const bill=v.dollars&&n>=5;
+          return (bill?box(x-w*.46,7,w*.92,46,ice,3)+box(x-w*.4,12,w*.8,36,white,1,teal):
+            dot(x,30,w*.43,n===2?gold:ice)+dot(x,30,w*.37,white,teal))+
+            label(x,35,v.dollars?"$"+n:n+"¢",n>=10?15:17);
+        }).join(""),60);
+      }
+      case "sort": case "match": return card(row.map((j,i)=>label(11+96*i,40,"XYZ"[i])+
+        group(53+96*i,33,v.large && !v.large[i] ? .54 : .96,form(j))).join(""));
+      case "solid": return card(repeat(v.count,i=>group(144+(i-(v.count-1)/2)*88,33,1.15,form(v.j))));
+      case "pair":
+        return card([a,b].map((n,i)=>{
+          const x=i*136+76;
+          return group(x,33,1,v.unit==="g"?dot(0,-18,10,white)+path("M-36 -13H36L47 26H-47Z"):path("M-42 -26H42L36 25H-36Z")+line(-37,-12,37,-12,teal,3))+
+            label(x,44,n+" "+v.unit,18);
+        }).join(""));
+      case "ruler": {
+        const dx=244/v.n;
+        if(!v.unit) {
+          const w=Math.min(dx,[26,36,17][v.shape]), x=144-v.n*w/2;
+          return card(box(x,4,w*v.n,16,mint,4)+repeat(v.n,i=>box(x+i*w,25,w,25,ice,2)+dot(x+i*w+w/2,37,5,white,teal)),56);
+        }
+        return card(box(22,5,244,15,mint,3)+line(22,27,266,27)+repeat(v.n+1,i=>{
+          const x=22+i*dx;
+          return line(x,22,x,37)+(!i||i===v.n?label(x,55,a+i*v.step,16):"");
+        })+label(144,55,v.unit,16),62);
+      }
+      default: return morePrimary(v,lang);
+    }
+  }
+  function morePrimary(v,lang) {
+    const alt=v.desc[lang];
+    const {n,a,g,parts,row,seq}=v;
+    const tile=(x,y,n,w=42)=>box(x-w/2,y-18,w,36,n==="?"?white:ice,5,n==="?"?teal:ink)+label(x,y+7,n,20);
+    const equation=(seq,add)=>seq.map((n,i)=>tile(43+i*100,31,n,65)+
+      (i<2?label(93+i*100,38,i===0?add?"+":"−":"=",20):"")).join("");
+    switch(v.type){
+      case "join":{
+        if(!v.pic) return xml(alt,equation(v.left?["?",a,n]:[a,"?",n],true),63);
+        const cols=Math.min(5,n), h=n>5?66:39;
+        return xml(alt,repeat(n,j=>{
+          const r=Math.floor(j/cols),c=j%cols,x=144-14*cols+c*28;
+          return box(x,4+r*28,28,28)+((v.left?j>=n-a:j<a)?dot(x+14,18+r*28,9,mint):"");
+        }),h);
+      }
+      case "change":{
+        if(g>1)return xml(alt,equation(v.vals,v.add),63);
+        const [start,k,end]=v.vals;
+        const cells=repeat(start,i=>{
+          const x=18+(i%10)*16,y=16+Math.floor(i/10)*20;
+          return dot(x,y,6.2,mint);
+        });
+        return xml(alt,cells+label(92,62,start,17)+label(186,33,v.add?"+":"−",20)+tile(213,26,k,32)+
+          label(239,33,"=",19)+tile(264,26,end,36),66);
+      }
+      case "weigh": {
+        const pans=[v.A,v.B].map((xs,i)=>{
+          const x=70+i*148;
+          const content=g===0?repeat(xs[0],k=>dot(x+((k%5)-2)*18,16+Math.floor(k/5)*17,6.5,mint)):
+            label(x,29,xs.join(" + "),19);
+          return box(x-62,3,124,42,ice,5)+content+label(x,63,i===0?"X":"Y",17);
+        });
+        return xml(alt,pans.join("")+(v.symbolic?label(144,31,"?",22):""));
+      }
+      case "run": case "rule":{
+        const dx=280/row.length;
+        return xml(alt,row.map((n,i)=>tile(4+(i+.5)*dx,26,n,dx-6)).join(""),52);
+      }
+      case "place":{
+        const dx=276/g;
+        const cols=parts.map((val,i)=>{
+          const place=10**(g-1-i);
+          return box(6+i*dx,3,dx,26,i===v.which?gold:ice)+box(6+i*dx,29,dx,32)+
+            label(6+(i+.5)*dx,22,"× "+place,15)+label(6+(i+.5)*dx,52,val/place,20);
+        });
+        if(g===1) return xml(alt,
+          repeat(20,i=>box(28+(i%10)*23,5+Math.floor(i/10)*28,23,28)+
+            (i<parts[0]+parts[1]?dot(39.5+(i%10)*23,19+Math.floor(i/10)*28,7,mint):"")));
+        return xml(alt,cols.join(""));
+      }
+      case "benchmark":{
+        return xml(alt,line(16,34,272,34,ink,2)+[0,25,50,100].map(val=>
+          line(16+2.56*val,28,16+2.56*val,42)+label(16+2.56*val,58,val,15)).join("")+
+          dot(16+2.56*n,34,4,mint)+label(Math.min(270,16+2.56*n),19,n,16));
+      }
+      case "facts":{
+        const [x,y,z]=seq;
+        const total=v.minus?x:z, left=v.minus?z:x;
+        return xml(alt,line(144,17,82,49)+line(144,17,206,49)+
+          box(119,2,50,28,ice,14)+label(144,22,total,18)+box(57,35,50,28,white,14)+
+          box(181,35,50,28,white,14)+label(82,55,left,18)+label(206,55,y,18));
+      }
+      case "shares":{
+        const dx=236/v.total;
+        if(v.urn==="strip")return xml(alt,strip([n,v.total],16),54);
+        if(v.urn==="buttons")return xml(alt,repeat(v.total,i=>{
+          const x=26+(i+.5)*dx;
+          return dot(x,26,11,i<n?mint:white)+(i<n?line(x-7,33,x+7,19,ink,2):"");
+        }),54);
+        return xml(alt,line(26,25,262,25)+repeat(v.total+1,i=>line(26+i*dx,20,26+i*dx,30))+
+          dot(26+n*dx,25,6,teal)+label(26,47,0)+label(262,47,1),54);
+      }
+      case "time":{
+        return xml(alt,tile(63,23,a,84)+tile(225,23,"?",84)+label(63,60,v.from[lang],16)+
+          label(225,60,v.to[lang],16)+(v.guide?label(144,49,"× "+v.rate,16):"")+line(112,23,174,23)+line(165,16,174,23)+line(165,30,174,23));
+      }
+      default:throw Error("Unknown primary visual: "+v.type);
+    }
+  }
+
   function otherModel(v,lang,say) {
     switch(v.kind) {
       case 'count': {

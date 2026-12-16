@@ -54,6 +54,7 @@ function expected(id,p) {
     case "g4-divide": return a/b;
     case "g5-fractions": return p.endsWith("/?") ? b*c/a : a*c/b;
     case "g5-area": return p.includes("Perimeter") ? (2*a+2*b)+" cm" : (a*b)+" cm²";
+    case "g6-mixed": return c ? (a*c+b)+"/"+c : Math.floor(a/b)+" "+(a%b)+"/"+b;
     case "g6-percent": return p.includes("off") ? "$"+(b*(100-a)/100) : a*b/100;
     case "g6-solve": return p.includes("+") ? b-a : b/a;
     case "g7-integers": return String(a+b).replace("-","−");
@@ -66,10 +67,11 @@ function expected(id,p) {
     case "g5-imagery": return p.includes(" like ") ? "Simile" : / (was|were) /.test(p) ? "Metaphor" : "Literal";
     case "g6-context": return meanings[p.match(/“(.+?)”/)[1]];
     case "g7-transitions": return p.includes("contrast:") ? "However" : p.includes("result:") ? "Therefore" : "For example";
-    default: throw Error("Missing oracle for "+id);
+    default: return require("./check-reader.cjs")(id,p);
   }
 }
-assert.equal(topics.length,25);
+const {original,dedicated}=require("./check-baseline.cjs");
+for(const id of [...original,"g6-mixed"]) assert(topics.some(t=>t.id===id));
 assert.equal(new Set(topics.map(t => t.id)).size,topics.length);
 assert.equal(new Set(topics.map(t => t.source)).size,16);
 for(let grade=0; grade<=7; ++grade){
@@ -99,14 +101,17 @@ for(const t of topics) {
       assert.equal(q.choices.length,3);
       assert(Number.isInteger(q.answer) && q.answer>=0 && q.answer<=2);
       for(const ch of q.choices) localized(ch,40);
-      const oracle = expected(t.id,q.prompt.en);
-      assert(oracle!==undefined && String(oracle)!=="NaN",q.prompt.en);
-      assert.equal(q.choices[q.answer].en,String(oracle),q.prompt.en);
+      const ownMath=t.subject==="math" && dedicated(t.id);
+      const oracle = ownMath ? undefined : expected(t.id,q.prompt.en);
+      if(!ownMath) {
+        assert(oracle!==undefined && String(oracle)!=="NaN",q.prompt.en);
+        assert.equal(q.choices[q.answer].en,String(oracle),q.prompt.en);
+      }
       for(const lang of langs) {
         const opts = q.choices.map(ch=>ch[lang]);
         assert.equal(new Set(opts).size,3,q.prompt[lang]);
-        if(t.id!=="g5-imagery") assert.equal(opts[q.answer],String(oracle));
-        if(t.subject==="math") {
+        if(!ownMath && t.id!=="g5-imagery") assert.equal(opts[q.answer],String(oracle));
+        if(!ownMath && t.subject==="math") {
           const digits = str => (str.match(/\d+/g)||[]).sort().join(",");
           assert.equal(digits(q.prompt[lang]),digits(q.prompt.en),q.prompt[lang]);
         }

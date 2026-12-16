@@ -71,7 +71,7 @@
   };
   function art(topic, i) {
     const name = topic.subject === 'ela' ? 'book' : topic.id.endsWith('area') ? 'area'
-      : /fractions|divide|percent/.test(topic.id) ? 'divide'
+      : /fractions|mixed|divide|percent/.test(topic.id) ? 'divide'
       : (/count|patterns|groups|sequences/.test(topic.id) || i === 1) ? 'group' : 'sum';
     return `<svg aria-hidden="true" class="tool" viewBox="0 0 44 44" fill="none" stroke="#203a3c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${icons[name]}</svg>`;
   }
@@ -118,6 +118,25 @@
     render('prompt', true);
   }
 
+  function scopeGuide(units) {
+    const rows=(subject==='math'?window.JIYU_MATH_MAP:window.JIYU_ELA_MAP)[grade];
+    const list=(mode,label)=>{
+      const selected=rows.filter(r=>r.mode===mode);
+      if(!selected.length) return '';
+      return `<section><h3>${t(label)}</h3><ul>${selected.map(row=>
+        `<li>${esc(row.title[locale])}${row.ids.map(id=>{
+          const linked=units.find(item=>item.id===id);
+          return `<button type="button" data-action="topic" data-topic="${linked.id}">${esc(linked.title[locale])} <span aria-hidden="true">→</span></button>`;
+        }).join('')}</li>`).join('')}</ul></section>`;
+    };
+    return `<details class="scope-guide">
+      <summary>${t('scope')} · ${gradeLabel(grade)} · ${t(subject)}</summary>
+      <p>${t('scopeNote')}</p>
+      ${list('practice','scopeReady')}${list('next','scopeNext')}${list('class','scopeClass')}${list('competency','scopeSkills')}
+      <a href="${esc(units[0].source)}" rel="noreferrer" target="_blank">${t('bc')} · ${gradeLabel(grade)} · ${t(subject)} ↗</a>
+    </details>`;
+  }
+
   function chooseView() {
     const units = topics.filter(item => item.grade === grade && item.subject === subject);
     return `<section class="hero">
@@ -145,7 +164,7 @@
             <span class="tick">${icon('check')}</span>
           </button>`).join('')}
         </div>
-      </fieldset>`:''}
+      </fieldset>${scopeGuide(units)}`:''}
       ${topic?preview():''}
     </section>`;
   }
@@ -300,47 +319,151 @@
     </section>`;
   }
 
+  // A short, ungraded teaching model precedes the six reproducible problems.
+  // Only local, authored examples go here. Do not pull answers into the model.
+  function lessonModel(lang) {
+    const copy = (...lines) => lines[languages.indexOf(lang)];
+    const bars = (num,den) => {
+      const row=(y,n) => Array.from({length:n},(_,i)=>{
+        const x=2+196*i/n, w=196/n, marked=i<n*num/den;
+        return `<rect x="${x}" y="${y}" width="${w}" height="15" fill="${marked?'#96d4c2':'#fff'}"/>` +
+          (marked?`<path d="M${x+3} ${y+12} l${w-6} -9"/>`:'');
+      }).join('');
+      return `<svg viewBox="0 0 200 40" width="156" height="32" stroke="currentColor" stroke-width="1.4" aria-hidden="true">${row(2,den)+row(23,den*2)}</svg>`;
+    };
+    const fraction = (n,d) => `<span class="worked-fraction"><span>${n}</span><span>${d}</span></span>`;
+    const example = (model,...goal) => ({model, goal: copy(...goal)});
+    const split = (left,right) => `<span>${left}</span><span>${right}</span>`;
+    const math = (a,b) => `<span class="worked-pair">${split(a,b)}</span>`;
+    const pair = (a,b) => `<span class="word-pair" lang="en">${split(a,b)}</span>`;
+    switch (topic.id) {
+      case 'g0-count':
+        return example('<span class="count-model"><span>☆<b>1</b></span><span>☆<b>2</b></span><span>☆<b>3</b></span></span>',
+          'Point to each picture once as you count.', '그림을 하나씩 짚으며 세어요.', 'ひとつずつ ゆびで さして かぞえよう。','一边指一边数，每个只数一次。');
+      case 'g0-patterns':
+        return example('<span class="pattern-model"><span>◆ ○</span><span>◆ ○</span><span>◆ ○</span></span>',
+          'Find the part that repeats.', '되풀이되는 모양을 찾아요.', 'くりかえす まとまりを みつけよう。', '找出重复的部分。');
+      case 'g0-letters': {
+        // Pick a letter other than the six target letters in this set.
+        const used = questions.map(q=>(q.visual?.from || q.prompt.en.match(/\b[A-Za-z]\b(?=[.?])/g)?.at(-1) || '').toLowerCase());
+        const a = [...'bdgmehr'].find(c=>!used.includes(c));
+        return example(`<span class="letter-model">${a.toUpperCase()} &nbsp; ${a}</span>`,
+          'Match a capital to its lowercase letter.', '대문자에 맞는 소문자를 찾아요.', '大もじと 小もじを ペアにしよう。', '把同一字母的大小写配成一对。');
+      }
+      case 'g1-add':
+        return example('● ● &nbsp; ▲ ▲ ▲ ▲ &nbsp; 2 + 4 = 6',
+          'Put the two groups together.', '두 모둠을 합쳐서 세어요.', 'ふたつを あわせて かぞえよう。', '把两组放在一起数。');
+      case 'g1-subtract':
+        return example('● ● <s>● ● ● ●</s> &nbsp; 6 − 4 = 2',
+          'Cross some out. Count what is left.', '지운 뒤 남은 수를 세어요.', 'けして のこりを かぞえよう。', '划去一些，再数一数还剩几个。');
+      case 'g1-rhymes':
+        return example('<span lang="en">m<u>oon</u> &nbsp; sp<u>oon</u></span>',
+          'Say both words. Listen for the same ending sound.', '두 낱말을 읽고 같은 끝소리를 들어요.', 'こえに だして おなじ おわりの おとを きこう。', '读出两个词，听听相同的尾音。');
+      case 'g2-sums':
+        return example(math('23 + 14', '= 23 + 10 + 4 = 37'),
+          'Work with tens first, then ones.', '십의 자리부터 계산한 뒤 일의 자리를 계산해요.', '十の位から計算して、次に一の位へ。', '先算整十数，再算个位数。');
+      case 'g2-sequences':
+        return example('2 &nbsp; 4 &nbsp; 6 &nbsp; <u>8</u> &nbsp; (+2)',
+          'Use the same jump each time.', '같은 수만큼씩 뛰어 세어요.', '同じ数ずつとんで数えよう。', '每次增加相同的数。');
+      case 'g2-endmarks':
+        return example(pair('Are we ready<b>?</b>', 'We are ready<b>.</b>'),
+          'Does the sentence ask or tell?', '묻는 문장과 알려 주는 문장을 구별해요.', 'たずねる文か、知らせる文かを考えよう。', '分清问句和陈述句。');
+      case 'g3-sums':
+        return example(math('248 − 126', '= 248 − 120 − 6 = 122'),
+          'Break a number into parts to add or subtract.', '수를 나누어서 더하거나 빼요.', '数を分けて、たし算やひき算をしよう。', '将数拆开再做加减法。');
+      case 'g3-groups':
+        return example(math('7 + 7 = 14', '2 × 7 = 14'),
+          'Use groups of the same size.', '똑같은 수씩 묶어 계산해요.', '同じ数ずつまとめて計算しよう。', '每组的数量相同，算一算。');
+      case 'g3-contractions':
+        return example('<span lang="en">it <s>i</s>s &nbsp;→&nbsp; it<b>’</b>s</span>',
+          'Put an apostrophe where letters are left out.', '생략한 글자 자리에 아포스트로피(’)를 써요.', '省いた文字の所にアポストロフィ（’）を置こう。', '用撇号（’）代替省略的字母。');
+      case 'g4-products':
+      case 'g5-products': {
+        const large=topic.grade===5, multiplier=large?4:3;
+        const candidates = [3,5,2,6,8,4,7].map(n=>(large?120:20)+n);
+        const a=candidates.find(n=>!questions.some(q=>q.explanation.en.includes(`Split ${n}.`)));
+        const tens=a-a%10;
+        return example(math(`${a} × ${multiplier}`,`= ${tens*multiplier} + ${a%10*multiplier} = ${a*multiplier}`),
+          'Split a factor. Add the two products.', '한 수를 나누어 곱한 뒤 두 곱을 더해요.', 'かけられる数を分け、二つの積をたそう。', '将一个因数拆开，再把两个积相加。');
+      }
+      case 'g4-divide':
+        return example(math('12 ÷ 3 = 4','4 × 3 = 12'),
+          'Divide equally. Multiply to check.', '똑같이 나눈 뒤 곱셈으로 확인해요.', '等しく分け、かけ算で確かめよう。', '平均分，再用乘法验算。');
+      case 'g4-verbs':
+        return example(pair('One fox <u>runs</u>.','Two foxes <u>run</u>.'),
+          'Match the verb to the subject.', '주어에 맞는 동사를 골라요.', '主語に合う動詞の形を選ぼう。', '选择与主语一致的动词形式。');
+      case 'g5-fractions':
+        return example(bars(2,7)+fraction(2,7)+' = '+fraction(4,14),
+          'Split each part in two. The shaded amount stays the same.', '한 칸을 둘로 나눠도 색칠한 양은 같아요.', '一ますを二つに分けても、ぬった量は同じだよ。', '每格再分成两格，涂色部分的大小不变。');
+      case 'g5-area':
+        return example(math('3 × 2 = 6 cm²','3 + 2 + 3 + 2 = 10 cm'),
+          'Find the space inside and the distance around a rectangle.', '직사각형의 넓이와 둘레를 구해요.', '長方形の面積と周りの長さを求めよう。', '求长方形的面积和周长。');
+      case 'g5-imagery':
+        return example(pair('Simile: Hair <u>like</u> silk.','Metaphor: Her hair <u>is</u> silk.'),
+          'Spot how the writer compares two things.', '글쓴이가 두 대상을 어떻게 비교하는지 찾아요.', '二つのものをどう比べているか読み取ろう。', '找出作者比较两种事物的方式。');
+      case 'g6-mixed':
+        return example(fraction(7,3)+' = '+fraction(6,3)+' + '+fraction(1,3)+' = 2'+fraction(1,3),
+          'Group equal parts into wholes and count the parts left over.', '한 단위씩 묶고 남은 조각을 세어요.', '１になるようにまとめ、残った部分を数えよう。', '把等份合成整数，再数剩余的份数。');
+      case 'g6-percent':
+        return example(math('$30 × 10 ÷ 100 = $3','$30 − $3 = $27'),
+          'Find the percentage amount. For a sale, subtract the discount.', '비율에 해당하는 양을 구해요. 할인할 때는 그 금액을 빼요.', '割合に当たる量を求め、値引きならその分を引こう。', '先求所占的量。降价时减去优惠金额。');
+      case 'g6-solve':
+        return example(math('x + 10 = 18','x = 18 − 10 = 8'),
+          'Undo the operation on both sides.', '양변에 같은 역연산을 해요.', '両辺に同じ逆の計算をしよう。', '等号两边同时做相同的逆运算。');
+      case 'g6-context':
+        return example(pair('The field was <u>soaked</u>.','Puddles everywhere → very wet'),
+          'Use a nearby clue to work out a word’s meaning.', '주변의 단서로 낱말의 뜻을 짐작해요.', '前後の手がかりから語の意味を考えよう。', '用上下文的线索推断词义。');
+      case 'g7-integers':
+        return example('−1 + 3 = 2 &nbsp; · &nbsp; 2 + (−1) = 1',
+          'Move right for a positive step and left for a negative one.', '양수는 오른쪽, 음수는 왼쪽으로 이동해요.', '正の数なら右へ、負の数なら左へ進もう。', '加正数向右移，加负数向左移。');
+      case 'g7-equations':
+        return example(math('3x + 1 = 13','3x = 12 &nbsp; → &nbsp; x = 4'),
+          'Undo the last step first. Keep both sides equal.', '마지막 연산부터 거꾸로 풀고 양변을 같게 유지해요.', '最後の計算から逆にたどり、両辺を等しく保とう。', '从最后一步倒推，保持等号两边相等。');
+      case 'g7-transitions':
+        return example(pair('The pond froze.','<u>As a result</u>, we could skate.'),
+          'Identify the link between ideas. Choose words to match.', '두 내용의 관계를 파악하고 알맞은 연결어를 골라요.', '二つの内容の関係に合うつなぎ言葉を選ぼう。', '判断前后关系，选择合适的连接语。');
+      default: {
+        const extra=topic.workedExample;
+        if (!extra?.goal || !extra.model) return null;
+        const label=typeof extra.model==='string'?extra.model:extra.model[lang] || extra.model.en;
+        return {model:`<span class="extra-model">${esc(label)}</span>`,goal:extra.goal[lang] || extra.goal.en};
+      }
+    }
+  }
+
+  function paperHeading(lang, key) {
+    const model=lessonModel(lang);
+    const book='<svg width="22" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M11 5Q7 2 1 3v11q5-1 10 2 5-3 10-2V3q-6-1-10 2v11"/></svg>';
+    const student=`<div class="paper-lines"><span>${t('paperName','',lang)} <i></i></span><span>${t('paperDate','',lang)} <i></i></span></div>`;
+    return `<header class="paperhead">
+      <div class="paper-brand"><b>${book} Learn with Jiyu</b><span>BC · ${gradeLabel(topic.grade,lang)} · ${t(topic.subject,'',lang)}</span>
+        ${key?`<strong>${t('key','',lang)}</strong>`:student}</div>
+      <div class="paper-title"><h1>${esc(topic.title[lang])}</h1><span class="paper-meta">${variantMeta(lang)}</span></div>
+      ${model && !key?`<aside class="paper-model"><div><b>${['Example','예시','例','示例'][languages.indexOf(lang)]}</b>
+          <p>${esc(model.goal)}</p></div><div class="worked">${model.model}</div></aside>`:''}
+      ${key && model?`<p class="paper-aim">${esc(model.goal)}</p>`:''}
+      ${!key && (type!=='visual' || !model)?`<p class="paper-aim">${directions(lang)}</p>`:''}
+    </header>`;
+  }
+
   // Print only fresh, unanswered content, never a captured quiz screen.
   function paper() {
     if (!topic) { $('paper').innerHTML = ''; return; }
     const lang = printEnglish ? 'en' : locale;
-    if (type==='visual') { visualPaper(lang); return; }
-    const sheetHeader = (key, l) => `<div class="paperhead">
-      <div class="paper-brand"><b>Learn with Jiyu</b><span>${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
-      <h1>${key?t('key','',l):esc(topic.title[l])}</h1>
-      <p class="paper-meta">${variantMeta(l)}</p>
-      <p class="paper-aim">${key ? esc(topic.title[l]) : directions(l)}</p>
-      ${key?'':`<div class="paper-lines"><span>${t('paperName','',l)} <i aria-hidden="true"></i></span>
-        <span>${t('paperDate','',l)} <i aria-hidden="true"></i></span></div>`}
-    </div>`;
-    const foot = l => `<div class="paperfoot"><span>${t('sheetCode','',l)}</span><b>${code()}</b></div>`;
-    $('paper').innerHTML = `<section class="sheet" lang="${langTag(lang)}">
-      ${sheetHeader(false,lang)}
-      ${questionList(lang,'alternatives')}${foot(lang)}</section>` +
-    (printKey?`<section class="sheet key" lang="${langTag(locale)}">
-      ${sheetHeader(true,locale)}
-      <ol class="question-list" role="list">${questions.map((q,i)=>`<li>
-        <span class="item-number" aria-hidden="true">${pad(i+1)}</span>
-        <div class="question-body"><strong lang="${langTag(lang)}">${letter(q.answer)}. ${esc(q.choices[q.answer][lang])}</strong>
-          <p>${esc(q.explanation[locale])}</p></div></li>`).join('')}</ol>${foot(locale)}</section>`:'');
-  }
-
-  function visualPaper(lang) {
-    const heading = (key,l) => `<header class="visual-heading">
-      <div class="visual-topline"><b>Learn with Jiyu</b><span>BC · ${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
-      <h1>${key?t('key','',l):esc(topic.title[l])}</h1>
-      <div class="visual-subline"><span>${key?esc(topic.title[l]):directions(l)}</span><strong>${t('count',questions.length,l)}</strong></div>
-      <div class="visual-paper-meta"><span>${variantMeta(l)}</span>${key?'':`<span class="student-label">
-          <span>${t('paperName','',l)} <i aria-hidden="true"></i></span>
-          <span>${t('paperDate','',l)} <i aria-hidden="true"></i></span>
-        </span>`}</div>
-    </header>`;
-    const foot = l => `<div class="paperfoot"><span>${t('sheetCode','',l)}</span><b>${code()}</b></div>`;
-    $('paper').innerHTML = `<section class="sheet visual-sheet" data-topic="${topic.id}" data-subject="${topic.subject}" data-grade="${topic.grade}" lang="${langTag(lang)}">
-      ${heading(false,lang)}${visualList(lang,true)}${foot(lang)}
-    </section>` + (printKey?`<section class="sheet key visual-sheet" data-subject="${topic.subject}" data-grade="${topic.grade}" lang="${langTag(locale)}">
-      ${heading(true,locale)}${visualList(locale,true,true,lang)}${foot(locale)}
-    </section>`:'');
+    function page(key) {
+      const l = key ? locale : lang;
+      const body = type==='visual' ? visualList(l,true,key,lang) : !key ? questionList(l,'alternatives') :
+        `<ol class="question-list" role="list">${questions.map((q,i)=>`<li>
+          <span class="item-number" aria-hidden="true">${pad(i+1)}</span>
+          <div class="question-body"><strong lang="${langTag(lang)}">${letter(q.answer)}. ${esc(q.choices[q.answer][lang])}</strong>
+            <p>${esc(q.explanation[locale])}</p></div></li>`).join('')}</ol>`;
+      return `<section class="sheet${key?' key':''}${type==='visual'?' visual-sheet':''}" data-topic="${topic.id}" data-subject="${topic.subject}" data-grade="${topic.grade}" data-type="${type}" lang="${langTag(l)}">
+        ${paperHeading(l,key)}
+        ${body}
+        <div class="paperfoot"><span>${t('count',questions.length,l)}</span><span>${t('sheetCode','',l)} &nbsp; <b>${code()}</b></span></div>
+      </section>`;
+    }
+    $('paper').innerHTML = page(false) + (printKey ? page(true) : '');
   }
 
   function modal(name, body) {

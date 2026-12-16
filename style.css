@@ -98,6 +98,14 @@ fieldset + fieldset { margin-top: 1.7rem }
   width: 100%;
   transition: background-color .15s ease, border-color .15s ease;
 }
+.scope-guide { margin-top: .65rem; font-size: .97rem; color: var(--ink); overflow-wrap: anywhere }
+.scope-guide summary, .scope-guide a { color: var(--teal); font-weight: 700; padding-block: .74rem }
+.scope-guide a { display: inline-block }
+.scope-guide p { max-width: 68ch; color: var(--muted) }
+.scope-guide h3 { margin: 1.15rem 0 .4rem; font-size: 1rem }
+.scope-guide ul { padding: 0; margin: 0; list-style: none; display: grid; gap: .2rem 1.5rem; grid-template-columns: repeat(auto-fit,minmax(min(21rem,100%),1fr)) }
+.scope-guide li { border-top: 1px solid var(--line); padding: .52rem 0; min-width: 0 }
+.scope-guide button { display: block; text-align: start; min-height: 44px; padding: .35rem 0; text-decoration: underline; text-underline-offset: .2em; color: var(--teal) }
 .unit-count { display: inline-block; color: var(--muted); font-size: .84em; margin-inline-start: .33rem }
 .units { display: grid; gap: .82rem; grid-template-columns: repeat(3,minmax(0,1fr)) }
 .units.count-2 { grid-template-columns: repeat(2,minmax(0,1fr)) }
@@ -364,78 +372,120 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
 
 @page { size: letter portrait; margin: .52in .62in }
 @media print {
-  :root { font: 12pt/1.35 Arial, "Noto Sans CJK KR", sans-serif; color: #111; background: white }
+  :root { font: 12pt/1.28 Arial, "Noto Sans CJK KR", sans-serif; color: #112a30; background: white }
+  body { padding: 0 }
   #screen, dialog, dialog[open] { display: none !important }
   dialog::backdrop { display: none; background: none }
   #paper { display: block }
   .sheet + .sheet { break-before: page }
-  .paperhead { padding: .08in 0 .17in; border-bottom: 1.2pt solid #30383b; break-inside: avoid }
-  .paper-brand, .paperfoot { display: flex; justify-content: space-between; align-items: baseline; gap: .2in; font-size: 10pt }
-  .paper-brand b { letter-spacing: .05em }
-  .paperhead h1 { font-size: 22pt; letter-spacing: -.025em; margin: .1in 0 .05in; line-height: 1.12 }
-  .paper-meta { font-size: 10pt; font-weight: 700; margin-bottom: .06in }
-  .paper-aim { font-size: 11pt }
-  .paper-lines { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: .34in; margin-top: .14in }
-  .paper-lines > span { display: flex; gap: .09in; align-items: baseline; font-size: 10.5pt; font-weight: 700; white-space: nowrap }
-  .paper-lines i { flex: 1; border-bottom: .75pt solid; transform: translateY(.03in) }
-  .sheet .question-list { margin: 0; padding: 0 }
-  .sheet .question-list li { font-size: 13pt; min-height: 1.07in; gap: .09in; padding: .12in .02in .1in; break-inside: avoid }
-  .sheet .question-list li + li { border-top: .55pt solid #9da4a6 }
-  .sheet .item-number { color: #222; font-size: 11pt; line-height: 1.6 }
-  .sheet .alternatives { gap: .06in .15in; margin-top: .08in; font-size: 11.5pt; color: #111 }
-  .alternatives > span { flex: 1 1 26%; min-width: 0; overflow-wrap: anywhere }
-  .alternatives b { color: #111; font-size: 9pt; border: .65pt solid; border-radius: 50%; flex-shrink: 0; text-align: center; width: 1.7em; line-height: 1.55 }
-  .work-line { display: block; border-bottom: .55pt dotted #888; margin-top: .18in; width: 84% }
-  .sheet.key .question-list li { min-height: .86in; font-size: 12pt; padding: .11in .02in }
-  .sheet.key .question-list li p { font-size: 11pt; margin-top: .04in }
-  .paperfoot { color: #222; border-top: 1.2pt solid #30383b; padding-top: .09in; break-inside: avoid }
-  .paperfoot b { letter-spacing: .045em; overflow-wrap: anywhere }
-  .sheet.visual-sheet { color: #162b2e }
-  .visual-heading { border-bottom: 1.6pt solid #1f4b4a; padding: .04in 0 .10in; break-inside: avoid }
-  .visual-topline, .visual-subline, .visual-paper-meta { display: flex; justify-content: space-between; align-items: baseline; gap: .18in }
-  .visual-topline { color: #174644; font-size: 9pt; font-weight: 750; letter-spacing: .075em; text-transform: uppercase }
-  .visual-heading h1 { margin: .07in 0 .04in; font-size: 27pt; letter-spacing: -.027em; line-height: 1.08; }
-  .visual-subline { font-size: 10.5pt }
-  .visual-subline strong { white-space: nowrap }
-  .visual-paper-meta { margin-top: .07in; font-size: 8.7pt; font-weight: 750; color: #344b4c }
-  .student-label { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: .2in; width: min(52%,3.1in); }
-  .student-label > span { display: flex; align-items: baseline; gap: .25em; white-space: nowrap }
-  .student-label i { flex: 1; border-bottom: .65pt solid #64817b; transform: translateY(.05em) }
-  .visual-lessons { display: block; margin-top: .1in }
-  .visual-group { margin: 0 0 .1in; break-inside: avoid }
-  .visual-group h3 { font-size: 10.5pt; margin: 0 0 .035in; break-after: avoid }
-  .visual-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .035in .20in; }
-  .visual-grid-wide { grid-template-columns: minmax(0,1fr); }
-  .visual-cell { border: 0; border-bottom: .55pt dotted #92a4a0; border-radius: 0; gap: .08in; font-size: 10.75pt;
-    padding: .035in 0 .045in; break-inside: avoid; background: transparent }
-  .visual-num { font-size: 9pt; border-width: .65pt }
-  .visual-task > .question-prompt { font-weight: 500 }
-  .visual-figure { margin: .045in 0; break-inside: avoid }
-  .visual-figure svg { max-width: min(100%,2.92in); max-height: .82in }
-  .visual-figure table { font-size: 9.2pt; break-inside: avoid }
-  .visual-figure th, .visual-figure td { border-color: #879c96; padding: .13em .28em }
-  .visual-cell .alternatives { font-size: 9.6pt; gap: .035in .09in; margin-top: .04in }
-  .visual-cell .alternatives b { border-width: .6pt; }
-  .visual-blank { margin-top: .045in; font-size: 9pt }
-  .visual-followup { margin-top: .035in }
-  .visual-followup p { font-size: 9.5pt; }
-  .write-space { gap: .1in; padding-top: .085in }
-  .write-space i { border-bottom: .55pt solid #9caeaa }
-  .visual-sheet[data-topic="g5-fractions"] .write-space { gap: .23in; padding-top: .15in }
-  .draw-space { border-width: .68pt; min-height: .32in; margin-top: .055in; }
-  .visual-key-answer { font-size: 11pt; color: #174644 }
-  .visual-why, .visual-sample { line-height: 1.29; font-size: 9.8pt }
-  .visual-sheet[data-subject="ela"] .visual-group { margin-bottom: .13in }
-  .visual-sheet[data-subject="ela"] .visual-cell { font-size: 11.5pt; padding-block: .055in .072in }
-  .visual-sheet[data-subject="ela"] .visual-figure table { font-size: 10.75pt }
-  .visual-sheet[data-subject="ela"] .visual-cell .alternatives { font-size: 10.4pt }
-  .visual-sheet[data-subject="ela"] .alternatives > span { flex: 0 1 auto; max-width: 100% }
-  .visual-sheet:is([data-topic="g2-endmarks"],[data-topic="g3-contractions"]) .write-space { gap: .18in; padding-top: .12in }
-  .visual-sheet[data-topic="g0-letters"] .draw-space { min-height: .94in }
-  .visual-sheet[data-subject="ela"]:is([data-grade="0"],[data-grade="1"],[data-grade="2"]) .visual-cell .alternatives { font-size: 11.25pt }
-  .visual-sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-cell { min-height: .95in; padding-block: .075in .085in; font-size: 11.75pt }
-  .visual-sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-figure svg { max-width: min(100%,3.2in); max-height: .98in }
-  .visual-sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-blank i { width: min(11em,75%) }
-  .visual-sheet .paperfoot { margin-top: .08in; font-size: 9pt; color: #174644; border-width: .9pt; }
+  /* Let short exercises use the available page for pencil work. No clipping or
+     scaling down the page if a printer or translated prompt needs more room. */
+  .sheet, .sheet .question-list, .visual-lessons, .visual-group { display:flex; flex-direction:column }
+  .sheet { --accent:#064e49; --line:#75928e; min-height:9.68in }
+  .sheet[data-subject="ela"] { --accent:#3c4070; --line:#85859a }
+  .paperhead, .paperfoot, .visual-figure, .visual-cell, .question-list li { break-inside:avoid }
+  .paperhead { break-after:avoid }
+  .paper-brand, .paper-title, .paperfoot, .paper-brand b, .paper-lines > span, .worked {
+    display:flex; align-items:center }
+  .paper-brand, .paper-title, .paperfoot { justify-content:space-between; gap:.14in }
+  .paper-brand, .paperfoot { color:var(--accent); font-size:9.25pt; font-weight:700 }
+  .paper-brand b { gap:.07in; font-size:11.75pt; letter-spacing:-.03em; white-space:nowrap }
+  .paper-brand > span { text-transform:uppercase; letter-spacing:.045em; padding-left:.14in; border-left:.8pt solid var(--line) }
+  .paper-brand strong { margin-left:auto; font-size:13pt; letter-spacing:-.01em }
+  .paper-lines { display:grid; grid-template-columns:1.5fr 1fr; gap:.16in; margin-left:auto; width:44%; font-weight:500; color:#17343a }
+  .paper-lines > span { gap:.05in; align-items:baseline; white-space:nowrap }
+  .paper-lines i { flex:1; border-bottom:.65pt solid #415a60; transform:translateY(1pt) }
+  .paper-title { margin:.09in 0 0; padding-bottom:.07in; border-bottom:1.6pt solid var(--accent); align-items:baseline }
+  .paper-title h1 { font: bold 22pt/1.12 Georgia, "Noto Serif CJK", serif; letter-spacing:-.02em; text-wrap:balance }
+  .paper-meta { font-size:9.5pt; font-weight:700; color:var(--accent); flex:none }
+  .paper-aim { margin:.06in 0 0; font-size:10.75pt }
+  .paper-model { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:.18in; padding:.08in 0 .09in;
+    border-bottom:.65pt solid var(--line); font-size:11pt; line-height:1.2 }
+  .paper-model b { color:var(--accent); font-size:9pt; letter-spacing:.06em; text-transform:uppercase }
+  .paper-model p { margin-top:.025in; text-wrap:pretty }
+  .worked { min-height:.4in; justify-content:center; padding:0 .05in; border-inline-start:.8pt solid var(--line); font-size:13pt;
+    gap:.1in; font-weight:650; font-variant-numeric:tabular-nums; text-align:center; line-height:1.22; color:#112a30 }
+  .worked u { color:var(--accent); text-decoration-thickness:1.15pt; text-underline-offset:.10em }
+  .worked s { text-decoration-thickness:1.4pt; color:#586668 }
+  .worked b { font-size:1.12em; letter-spacing:0 }
+  .worked svg { width:min(1.6in,56%); height:auto }
+  .worked-pair, .word-pair { display:grid; gap:.025in }
+  .extra-model { white-space:pre-line; font-size:11.25pt; text-wrap:balance }
+  .word-pair { text-align:start; font-weight:500; font-size:11.5pt }
+  .count-model, .pattern-model { display:flex; gap:.17in; font-size:18pt }
+  .count-model span { display:grid; line-height:1 }
+  .count-model b { font-size:12pt }
+  .pattern-model span { border-bottom:.8pt solid var(--accent) }
+  .letter-model { font-size:23pt }
+  .worked-fraction { display:grid; text-align:center; line-height:1.1; min-width:1.3em }
+  .worked-fraction > span:first-child { border-bottom:1.18pt solid; padding-bottom:1pt }
+  .worked-fraction > span + span { padding-top:1pt }
 
+  .sheet .question-list, .visual-lessons, .visual-group, .visual-grid { flex:1 0 auto; gap:0; margin:0; padding:0 }
+  .sheet .question-list li, .visual-cell { flex:1 0 auto; border:0; border-radius:0; background:none; gap:.085in; align-content:center;
+    border-top:.6pt dotted var(--line); padding:.07in 0; grid-template-columns:auto minmax(0,1fr) }
+  .sheet .question-list li:first-child, .visual-cell:first-child, .visual-grid:not(.visual-grid-wide) li:nth-child(2) { border:0 }
+  .sheet .question-list li { font-size:12.5pt; padding:.06in 0 }
+  .sheet .question-list li + li { border-color:var(--line) }
+  .sheet .item-number, .visual-num { display:grid; width:1.75em; height:1.75em; line-height:1; place-items:center;
+    color:var(--accent); font-weight:700; font-size:9.5pt; border:.8pt solid; border-radius:50% }
+  .sheet .alternatives { gap:.055in .14in; margin-top:.07in; font-size:11.6pt; color:#13282e }
+  .alternatives > span { flex:1 1 26%; min-width:0; overflow-wrap:anywhere }
+  .alternatives b { color:#13282e; font-size:9.5pt; border:.65pt solid; border-radius:50%; flex-shrink:0; text-align:center; width:1.67em; line-height:1.52 }
+  .work-line { display:block; border-bottom:.55pt dotted var(--line); margin-top:.21in; width:96% }
+  .sheet.key .question-list li { font-size:13pt }
+  .sheet.key .question-list li p { font-size:11.5pt; margin-top:.04in }
+  .sheet[data-subject="ela"]:not(.key) .question-list li { font-size:11.75pt }
+  .sheet[data-grade="6"][data-type="check"] .question-list li, .sheet[data-grade="7"][data-type="check"] .question-list li { font-size:11.25pt }
+  .sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .question-list li { font-size:14pt }
+  .sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .alternatives { font-size:14pt }
+
+  .visual-lessons { display:flex }
+  .visual-group { padding:.11in 0 0 }
+  .visual-group h3 { color:var(--accent); font-size:11.25pt; margin:0; break-after:avoid; gap:.09in; align-items:center }
+  .section-index { color:var(--accent); padding-inline-end:.09in; border-color:var(--accent) }
+  .visual-grid { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:.24in; align-content:stretch }
+  .visual-grid-wide { grid-template-columns:minmax(0,1fr) }
+  .visual-cell { font-size:11.25pt; padding:.045in 0 }
+  .visual-task > .question-prompt { font-weight:500; line-height:1.23 }
+  .visual-figure { margin:.045in 0 }
+  .visual-figure svg { max-width:min(100%,3.05in); max-height:.79in }
+  .visual-figure table { font-size:10.5pt; break-inside:avoid }
+  .visual-figure th, .visual-figure td { border-color:#66807e; padding:.13em .28em }
+  .visual-cell .alternatives { font-size:10.5pt; gap:.035in .09in; margin-top:.05in }
+  .visual-blank { margin-top:.07in; font-size:9.7pt; color:#264645; gap:.08in }
+  .visual-blank i { width:min(1.65in,72%); border-bottom:.7pt solid #415857 }
+  .visual-followup { margin-top:.055in }
+  .visual-followup p { font-size:10.5pt; line-height:1.22 }
+  .write-space { gap:.27in; padding-top:.22in }
+  .write-space i { border-bottom:.6pt solid var(--line) }
+  .draw-space { border:.75pt dashed var(--line); min-height:.87in; margin-top:.07in }
+  .visual-key-answer { font-size:11.75pt; color:var(--accent) }
+  .visual-why, .visual-sample { line-height:1.25; font-size:10.5pt }
+  .key .visual-cell { padding:.035in 0 }
+  /* On paper, keep the model and its pencil work side by side. */
+  .sheet[data-subject="math"]:not(.key) .visual-grid-wide .visual-task:has(.visual-followup) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:.24in; align-items:start }
+  .sheet[data-subject="math"]:not(.key) .visual-grid-wide .visual-task:has(.visual-followup) > .visual-followup {
+    grid-area:1 / 2 / span 3; align-self:stretch; display:flex; flex-direction:column; margin-top:0 }
+  .sheet[data-subject="math"] .visual-followup .write-space { flex:1; grid-template-rows:1fr 1fr; gap:.25in; padding:.19in .02in .04in }
+  .sheet[data-subject="math"] .visual-followup .write-space i { min-height:.04in }
+  .sheet[data-subject="ela"] .visual-cell { font-size:11.25pt }
+  .sheet[data-subject="ela"] .alternatives > span { flex:0 1 auto; max-width:100% }
+  .sheet[data-subject="ela"].key .visual-why, .sheet[data-subject="ela"].key .visual-sample { font-size:10pt }
+  .sheet[data-subject="ela"] .visual-cell .alternatives { gap:.035in .11in }
+  .sheet:is([data-grade="0"],[data-grade="1"]) .visual-cell { font-size:12.5pt }
+  .sheet:is([data-grade="0"],[data-grade="1"]) .visual-figure svg { max-width:min(100%,3.2in); max-height:.97in }
+  .sheet:is([data-grade="0"],[data-grade="1"]) .visual-cell .alternatives { font-size:12.5pt }
+  .sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-blank { margin-top:.17in; font-size:11pt }
+  .sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-blank i { width:70% }
+  .sheet:is([data-topic="g0-count"],[data-topic="g0-patterns"]) .visual-cell { font-size:14pt }
+  .sheet:is([data-topic="g0-count"],[data-topic="g0-patterns"]) .visual-figure { margin-top:.15in }
+  .sheet[data-topic="g0-patterns"]:not(.key) .visual-grid { grid-template-columns:1fr }
+  .sheet[data-topic="g0-patterns"]:not(.key) .visual-cell { grid-template-columns:auto minmax(0,1fr); border-top:.6pt dotted var(--line); align-content:center }
+  .sheet[data-topic="g0-patterns"]:not(.key) .visual-task { display:grid; align-items:center; gap:.13in; grid-template-columns:.9fr 1.5fr }
+  .sheet[data-topic="g0-patterns"]:not(.key) .visual-figure { margin:0 }
+  .sheet[data-topic="g0-patterns"]:not(.key) .visual-figure svg { width:100%; max-width:none; max-height:1in }
+  .paperfoot { margin-top:.1in; border-top:1pt solid var(--accent); padding-top:.08in; font-size:9.25pt; font-weight:500; line-height:1.2 }
+  .paperfoot b { letter-spacing:.045em; overflow-wrap:anywhere }
 }

@@ -9,7 +9,7 @@ for (const path of ['content.js','visual-ela.js'])
   vm.runInNewContext(readFileSync(join(__dirname,path),'utf8'),{window});
 const {generate,render} = window.JIYU_VISUAL_ELA;
 const ids = window.JIYU_CONTENT.filter(t=>t.subject==='ela').map(t=>t.id);
-assert.equal(ids.length,8);
+assert.equal(ids.length,8+window.JIYU_CONTENT.filter(t=>t.reader).length);
 const rhymes = {
   cat:'hat',sun:'bun',fish:'dish',moon:'spoon',bell:'shell',hat:'bat',sock:'rock',boat:'goat',
   bee:'tree',star:'car',lake:'cake',shell:'bell',tree:'key',pie:'sky',rain:'plane',whale:'snail',
@@ -33,6 +33,7 @@ const seen = new Set();
 function key(q,level) {
   const v = q.visual;
   switch(v.kind) {
+    case "reader": return require("./check-reader.cjs")(q.readerId,v.line);
     case 'match':
       assert.equal(v.image[0],v.from.toLowerCase());
       return /[A-Z]/.test(v.from) ? v.from.toLowerCase() : v.from.toUpperCase();
@@ -83,7 +84,7 @@ for(const id of ids)for(const level of ['guided','standard','challenge']) {
     assert.equal(new Set(rows.map(q=>q.section.en)).size,3);
     assert.equal(new Set(rows.map(q=>JSON.stringify(q.visual))).size,6);
     for (const [i,q] of rows.entries()) {
-      const answer=key(q,level), v=q.visual;
+      const answer=key({...q,readerId:id},level), v=q.visual;
       const meta=JSON.stringify([id,level,n,v]);
       seen.add(v.kind);
       assert(answer,meta);
@@ -114,7 +115,7 @@ for(const id of ids)for(const level of ['guided','standard','challenge']) {
     }
   }
 }
-assert.equal(seen.size,8);
+assert.equal(seen.size,9);
 for(const bad of [['x','standard',1],['g1-rhymes','bogus',1],['g2-endmarks','guided',0],['g0-letters','standard',10000]])
   assert.throws(()=>generate(...bad));
 console.log('English illustrated:',count,'keys across',seen.size,'skills;',rendered,'localized student/key figures verified.');

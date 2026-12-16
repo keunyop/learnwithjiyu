@@ -72,6 +72,14 @@ function validate(){
  click('#subject-'+subject);
  const list=ids.filter(x=>x.grade===g&&x.subject===subject);
  eq(list.map(t=>t.id).join()===qa('.unit').map(t=>t.id).join(),'complete topic list');
+ const guide=q('.scope-guide');
+ eq(guide&&guide.querySelector('a').href===list[0].source,'grade-specific BC content source');
+ eq(guide.querySelectorAll('button').length>=list.length && !guide.querySelector('.unit'),'mapped ready units separate from other goals');
+ guide.querySelector('summary').click();
+ eq(guide.open&&guide.scrollWidth<=guide.clientWidth+1,'readable scope disclosure');
+ const linked=guide.querySelector('button[data-topic]');
+ click('.scope-guide button[data-topic]');
+ eq(q('#'+linked.dataset.topic).getAttribute('aria-pressed')==='true'&&q('.worksheet'),'open a related lesson');
  for(const unit of list){
  click('#'+unit.id);
  eq(qa('.worksheet ol li').length===6&&qa('.option').length===0&&!q('.sheet.key').closest('#screen'),'six unanswered preview questions');
@@ -206,6 +214,6 @@ function validate(){
    if (priorMascot===null) localStorage.removeItem('jiyu:mascot');
    else localStorage.setItem('jiyu:mascot',priorMascot);
  } catch {}
- $('results').textContent=JSON.stringify({passed: count===96 && pages===1816 && max>0 && !errors.length,count,pages,flow,max,which,errors},null,2);
+ $('results').textContent=JSON.stringify({passed: count===96 && pages===$('letter').contentWindow.JIYU_CONTENT.length*72+16 && max>0 && !errors.length,count,pages,flow,max,which,errors},null,2);
 }
 </script>

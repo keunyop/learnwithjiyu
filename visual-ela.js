@@ -83,7 +83,7 @@
     };
     const sample = (bank,n=6) => mix(set>2 ? bank : bank.filter((_,i)=>i%2===set-1)).slice(0,n);
     const questions = builders.get(id)({guided,hard,sample,mix,make});
-    questions[5].followUp = extension(questions[5]);
+    questions[5].followUp ??= extension(questions[5]);
     return questions;
   }
 
@@ -420,6 +420,10 @@
         [answer,links[(k+1)%3],links[(k+2)%3]],explanation);
     }));
   });
+  // Reader banks share the same English passages and goals across formats.
+  for (const topic of window.JIYU_CONTENT) {
+    if (topic.subject==='ela' && topic.reader) builders.set(topic.id,topic.reader);
+  }
   // Keep all English as selectable text. Decorative drawings are redundant with
   // visible words; tables expose real column and row headers to screen readers.
   function render(q,lang="en",answerKey=false) {
@@ -433,6 +437,19 @@
     const tile = (s,em=1) => `<span style="display:inline-block;padding:.11em .3em;font-weight:700;border:1.25px solid ${ink};border-radius:.23em;background:#f0faf6;font-size:${em}em">${s}</span>`;
     const arrow = '<span aria-hidden="true" style="font-size:1.32em">→</span>';
     switch (v.kind) {
+      case "reader": {
+        const line = escape(v.line);
+        const frame = "border:1.2px solid #52706d;border-radius:.25em;padding:.23em .42em;min-width:0;";
+        const vertical = "display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.18em .42em;";
+        const en = contents=>'<div lang="en" style="overflow-wrap:anywhere;line-height:1.23">'+contents+'</div>';
+        if(v.image) return row(picture(v.image)+en('<strong>'+line+'</strong>'),'gap:.55em');
+        if(v.view==='steps' && line.includes(' → ')) return row(line.split(' → ').map(part=>tile(part)).join(arrow),'flex-wrap:wrap;gap:.22em');
+        if(v.view==='print') return en('<div style="'+frame+'font-size:1.12em;letter-spacing:.03em">'+line+'</div>');
+        if(v.view==='quote') return en('<div style="'+frame+'border-bottom-left-radius:0;border-top-right-radius:.8em">'+line+'</div>');
+        if(line.includes(' • ')) return en('<div style="'+vertical+'">'+line.split(' • ').map((part,i)=>'<span aria-hidden="true" style="font-weight:700">'+(i+1)+'</span><span>'+part+'</span>').join('')+'</div>');
+        if(line.includes(' / ')) return en('<div style="'+frame+'">'+line.split(' / ').map((part,i)=>i?'<div>'+part+'</div>':'<strong>'+part+'</strong>').join('')+'</div>');
+        return en('<div style="border-left:2px solid #43796a;padding:.15em .46em;font-family:Georgia,serif;font-size:1.06em">'+line+'</div>');
+      }
       case "match": {
         const name = v.from===v.from.toLowerCase() ? v.image : upper(v.image);
         const first = `<strong style="color:#07594f;text-decoration:underline">${escape(v.from)}</strong>`;

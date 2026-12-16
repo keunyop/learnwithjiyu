@@ -103,6 +103,35 @@ function solve(q,id,i) {
       }
       return v.edge ? 2*(v.w+v.h)+' cm' : v.w*v.h+' cm²';
     }
+    case 'whole-bars': case 'unit-line': case 'mixed-equation': {
+      const d = v.d;
+      assert(d>=2 && d<=12 && Number.isInteger(d));
+      let n;
+      if(v.kind==='whole-bars') {
+        n=i===0 ? v.filled : Number(q.prompt.en.match(/(\d+)\//)[1]);
+        assert.equal(v.total,Math.ceil(n/d));
+        assert(i===0 || (i===2 && v.filled===0 && q.visualSolution.filled===n && q.onlinePrompt));
+      } else if(v.kind==='unit-line') {
+        const [w,r]=i===1?[v.start,v.mark]:q.prompt.en.match(/\d+/g).map(Number);
+        assert.equal(w,v.start);
+        assert(i===1 || (i===3 && v.mark===null && q.visualSolution.mark===r && q.onlinePrompt));
+        n=w*d+r;
+      } else {
+        n=i===4?v.other:v.whole*d+v.numerator;
+        assert.equal(q.visualSolution.other,n);
+        assert.equal(q.visualSolution.whole,Math.floor(n/d));
+        assert.equal(q.visualSolution.numerator,n%d);
+        assert(i===4?v.whole===null && v.numerator===null:v.other===null);
+      }
+      assert(n>d && n%d!==0 && n*3!==7*d);
+      const expected = i%2===0 ? Math.floor(n/d)+' '+(n%d)+'/'+d : n+'/'+d;
+      for (const choice of q.choices) {
+        const [a,b,c]=choice.en.match(/\d+/g).map(Number);
+        const value = c ? (a*c+b)/c : a/b;
+        assert.equal(value===n/d,choice.en===expected);
+      }
+      return expected;
+    }
     case 'percent':
       assert(v.percent%5===0 && v.percent>0 && v.percent<100);
       return v.off ? '$'+v.total*(100-v.percent)/100 : v.total*v.percent/100;
@@ -124,7 +153,7 @@ function solve(q,id,i) {
 let questions=0,graphics=0;
 const kinds=new Set(), comparison=new Set();
 for(const {id,grade,subject} of window.JIYU_CONTENT) {
-  if(subject!=='math') continue;
+  if(subject!=='math' || require('./check-baseline.cjs').dedicated(id)) continue;
   for (const level of ['guided','standard','challenge']) {
     const signatures=new Set();
     for(const set of [...Array.from({length:100},(_,i)=>i+1),9999]) {

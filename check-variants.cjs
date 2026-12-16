@@ -6,6 +6,7 @@ const { join } = require("node:path");
 const window = {};
 require("node:vm").runInNewContext(readFileSync(join(__dirname,"content.js"),"utf8"), {window});
 const {JIYU_VARIANTS:v, JIYU_CONTENT:units} = window;
+const {original,dedicated}=require("./check-baseline.cjs");
 const locales = ["en","ko","ja","zh"];
 const seeds = [...Array.from({length:100}, (_,i)=>i+1),9999];
 const j1 = createHash("sha256");
@@ -55,6 +56,9 @@ function solveMath(id, p, level) {
     case "g5-area":
       if (hard) return (p.includes("cm²") ? a/b : a/2-b)+" cm";
       return p.includes("Perimeter") ? 2*(a+b)+" cm" : a*b+" cm²";
+    case "g6-mixed":
+      assert((c||b) <= (easy?4:hard?12:8));
+      return c ? (a*c+b)+"/"+c : Math.floor(a/b)+" "+(a%b)+"/"+b;
     case "g6-percent": return p.includes("off") ? "$"+(b*(100-a)/100) : a*b/100;
     case "g6-solve":
       if (hard) return p.includes("÷") ? a*b : a+b;
@@ -102,7 +106,7 @@ function solveEnglish(id,p,level) {
       if (/(rained hard|trail was steep|practised daily|looked heavy)/.test(p)) return "However";
       if (/(birds dive|reuse things|tools measure|many parks)/.test(p)) return "For example";
       return "Therefore";
-    default: throw Error(id);
+    default: return require("./check-reader.cjs")(id,p);
   }
 }
 
@@ -118,7 +122,7 @@ for (const {id,subject} of units) {
     for (const n of seeds) {
       const choose = v.generate(id,"choose",level,n);
       const check = v.generate(id,"check",level,n);
-      if (level==="standard") j1.update(JSON.stringify(choose));
+      if (level==="standard" && original.has(id)) j1.update(JSON.stringify(choose));
       if (n===1) first = choose.map(q=>q.prompt.en);
       if (n===2) {
         assert(choose.some(q=>!first.includes(q.prompt.en)),id+" "+level);
@@ -136,9 +140,12 @@ for (const {id,subject} of units) {
       assert.equal(check.filter(q=>q.answer===0).length,3);
       for (let i=0;i<6;i++) {
         const q = choose[i], test = check[i];
-        const expected = (subject==="math" ? solveMath : solveEnglish)(id,q.prompt.en,level);
-        assert.notEqual(expected,undefined,q.prompt.en);
-        assert.equal(q.choices[q.answer].en,String(expected),q.prompt.en);
+        const ownMath = subject==="math" && dedicated(id);
+        const expected = ownMath ? undefined : (subject==="math" ? solveMath : solveEnglish)(id,q.prompt.en,level);
+        if (!ownMath) {
+          assert.notEqual(expected,undefined,q.prompt.en);
+          assert.equal(q.choices[q.answer].en,String(expected),q.prompt.en);
+        }
         assert.equal(q.choices.length,subject==="ela" && level==="guided" ? 2 : 3);
         assert.equal(test.choices.length,2);
         for (const lang of locales) {
@@ -151,7 +158,7 @@ for (const {id,subject} of units) {
             }
           }
           const answer = q.choices[q.answer][lang];
-          if (id!=="g5-imagery") assert.equal(answer,String(expected));
+          if (!ownMath && id!=="g5-imagery") assert.equal(answer,String(expected));
           const [prompt,proposal] = test.prompt[lang].split("\n");
           assert.equal(q.prompt[lang],prompt);
           const suggested = clean(proposal.split(/: |：/).at(-1));
