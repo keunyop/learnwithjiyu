@@ -29,7 +29,34 @@
     info: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v.4m-1 3h1v5',
   };
   const icon = name => `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${name==='play'?0:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
-  const mascot = `<img class="buddy" src="jiyu.svg" alt="" width="54" height="54">`;
+  const mascots = {
+    beaver: { face: 'jiyu.svg', banner: 'coast.svg', alt: 'friend' },
+    sloth: { face: 'jiyu-sloth-icon.svg', banner: 'coast-sloth.svg', alt: 'friendSloth' },
+    bear: { face: 'jiyu-bear-icon.svg', banner: 'coast-bear.svg', alt: 'friendBear' },
+  };
+  const mascotKey = 'jiyu:mascot';
+  let selectedMascot = 'beaver';
+  // Store only the character choice. Worksheets, answers and district choices stay in memory.
+  try {
+    const saved = window.localStorage.getItem(mascotKey);
+    if (Object.hasOwn(mascots, saved)) selectedMascot = saved;
+  } catch { /* The default still works where local storage is blocked. */ }
+  const mascot = () => `<img class="buddy" src="${mascots[selectedMascot].face}" alt="" width="54" height="54">`;
+  function applyMascot(choice) {
+    if (!Object.hasOwn(mascots, choice)) return;
+    selectedMascot = choice;
+    updateHeaderMascot();
+    const { face, banner, alt } = mascots[choice], scene = $('hero-mascot');
+    if (scene) { scene.src = banner; scene.alt = t(alt); }
+    main.querySelectorAll('.buddy').forEach(img=>{ img.src = face; });
+    try { window.localStorage.setItem(mascotKey, choice); }
+    catch { /* Keep the new choice in memory for the remainder of the visit. */ }
+  }
+  function updateHeaderMascot() {
+    const { face } = mascots[selectedMascot];
+    if ($('brand-mascot').getAttribute('src') !== face) $('brand-mascot').src = face;
+    if ($('favicon').getAttribute('href') !== face) $('favicon').href = face;
+  }
   const schoolBoards = ['Langley', 'Surrey', 'Delta', 'Richmond', 'Vancouver', 'New Westminster',
     'Burnaby', 'Maple Ridge–Pitt Meadows', 'Coquitlam', 'North Vancouver', 'West Vancouver'];
   const boards = schoolBoards.map((name,i)=>`${name} · SD${i+35}`);
@@ -51,8 +78,7 @@
 
   let grade = 3, subject = '', topic = null, number = 1;
   let screen = 'choose', questions = [], round = [], pos = 0, picks = [];
-  let choice = null, checked = false, district = '', school = '', printKey = true, printEnglish = false;
-  const schoolOptions = () => window.JIYU_SCHOOLS['0'+district.slice(-2)] || [];
+  let choice = null, checked = false, district = '', printKey = true, printEnglish = false;
   const code = () => `J1-${topic.id.toUpperCase()}-${pad(number)}`;
   const nextSet = () => number === 9999 ? 1 : number + 1;
   const missed = () => round.filter((q, index) => q.answer !== picks[index]);
@@ -86,34 +112,21 @@
     render('prompt', true);
   }
 
-  function schoolMenu() {
-    const items = schoolOptions();
-    return `<label for="school">${t('school')}</label>
-      <select id="school" aria-describedby="regionNote" ${district?'':'disabled'}>
-        <option value="">${t(district?'anySchool':'districtFirst')}</option>
-        ${items.map(([id,name])=>`<option value="${id}" ${school===id?'selected':''}>${esc(name)}</option>`).join('')}
-      </select>`;
-  }
-
   function chooseView() {
     const units = topics.filter(item => item.grade === grade && item.subject === subject);
     return `<section class="hero">
       <div class="greeting">
         <label class="place" for="district">${icon('pin')}<span class="sr">${t('district')}</span>
-          <select id="district" aria-describedby="regionNote">
+          <select id="district">
             <option value="">${t('place')}</option>
             ${boards.map(d=>`<option ${district===d?'selected':''}>${d}</option>`).join('')}
           </select>
         </label>
         <h1 id="headline" tabindex="-1">${t('hero').replace('|','<br>')}</h1>
       </div>
-      <img class="scene" src="coast.svg" alt="${t('friend')}" width="720" height="290">
+      <img id="hero-mascot" class="scene" src="${mascots[selectedMascot].banner}" alt="${t(mascots[selectedMascot].alt)}" width="720" height="290">
     </section>
     <section class="chooser">
-      <div class="school-picker">
-        <div class="school-menu" id="school-menu">${schoolMenu()}</div>
-        <p id="regionNote" class="subtle">${t('region')}</p>
-      </div>
       <fieldset><legend>${t('grade')}</legend><div class="grades">
         ${Array.from({length:8},(_,g)=>`<label>
           <input type="radio" id="grade-${g}" name="grade" value="${g}" aria-label="${gradeLabel(g)}" ${grade===g?'checked':''}>
@@ -179,7 +192,7 @@
           </button>`).join('')}
         </div>
         ${checked?`<div class="feedback ${good?'ok':'help'}" tabindex="-1" id="feedback">
-          ${mascot}
+          ${mascot()}
           <div><b>${good?t('correct'):t('rethink')}</b>
           ${good?'':`<p>${t('solution',esc(q.choices[q.answer][locale]))}</p>`}
           <p>${esc(q.explanation[locale])}</p></div>
@@ -193,7 +206,7 @@
     const wrong = missed().length;
     return `<section class="results">
       <div class="cheer">
-        ${mascot}<h1 id="result" tabindex="-1">${wrong?t('done'):t('perfect')}</h1>
+        ${mascot()}<h1 id="result" tabindex="-1">${wrong?t('done'):t('perfect')}</h1>
         <p>${t('score',(round.length-wrong)+' / '+round.length)}</p>
         <div class="buttons">
           <button class="primary" data-action="${wrong?'missed':'another'}">${wrong?t('missed'):t('another')}</button>
@@ -254,12 +267,20 @@
        <button type="submit" class="primary">${t('open')}</button>
      </form><a class="legacy" href="fn1.html">${t('older')}</a>`);
   }
+  function settingsDialog() {
+    modal('settings',`<fieldset><legend>${t('chooseMascot')}</legend>
+      <div class="mascots">${Object.entries(mascots).map(([key, variant])=>`<label>
+        <input type="radio" name="mascot" value="${key}" ${key===selectedMascot?'checked autofocus':''}>
+        <span class="mascot-card"><img src="${variant.face}" width="58" height="58" alt="">
+          <b>${t(key)}</b>${icon('check')}
+        </span></label>`).join('')}</div>
+      <p class="subtle" id="mascot-local">${t('mascotLocal')}</p>
+    </fieldset>`);
+  }
   function parentsDialog() {
     modal('parents',`<h3>${t('unit')}</h3><p>${t('about')}</p>
       <p>${t('curriculumShared')}</p>
       <a id="source" href="${topic?esc(topic.source):'https://www.curriculum.gov.bc.ca/curriculum/overview'}" rel="noreferrer" target="_blank">${t('bc')}${topic?' · '+gradeLabel(topic.grade)+' · '+t(topic.subject):''}</a>
-      <p class="subtle">${t('schoolScope')}</p>
-      <p class="subtle">Contains information licensed under the <a href="https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc" rel="noreferrer" target="_blank">Open Government Licence – British Columbia</a>.</p>
       <p class="subtle">${t('private')}</p>
       <a class="legacy" href="fn1.html">${t('older')}</a>`);
   }
@@ -287,6 +308,10 @@
   function render(focusId, scrollTop=false) {
     $('language').value = locale;
     $('language').setAttribute('aria-label', t('lang'));
+    $('settings').setAttribute('aria-label', t('settings'));
+    $('settings').title = t('settings');
+    $('settings').hidden = false;
+    updateHeaderMascot();
     $('home').setAttribute('aria-label','Learn with Jiyu · '+t('grade'));
     document.documentElement.lang = langTag(locale);
     document.title = `Learn with Jiyu | ${screen==='choose'?t('place')+' · K–7':topic.title[locale]}`;
@@ -321,6 +346,8 @@
     if (id === 'language') {
       locale = value;
       render();
+    } else if (name === 'mascot') {
+      applyMascot(value);
     } else if (name === 'grade') {
       const next = Number(value);
       if (!Number.isInteger(next) || next < 0 || next > 7 || grade === next) return;
@@ -328,14 +355,7 @@
       resetTopic();
       render(id);
     } else if (id === 'district') {
-      const board = boards.includes(value) ? value : '';
-      if (district !== board) {
-        district = board;
-        school = '';
-        $('school-menu').innerHTML = schoolMenu();
-      }
-    } else if (id === 'school') {
-      school = schoolOptions().some(([id])=>id===value) ? value : '';
+      district = boards.includes(value) ? value : '';
     } else if (id === 'key' || id === 'en-paper') {
       if (id==='key') printKey=event.target.checked;
       else printEnglish=event.target.checked;
@@ -348,6 +368,7 @@
     switch(button.dataset.action) {
       case 'close': dialog.close(); break;
       case 'parents': parentsDialog(); break;
+      case 'settings': settingsDialog(); break;
       case 'subject':
         if (!['math','ela'].includes(button.dataset.subject) || subject===button.dataset.subject) break;
         subject = button.dataset.subject;

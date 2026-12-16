@@ -7,28 +7,35 @@
   <title>Learn with Jiyu | K–7 worksheets for Metro Vancouver</title>
   <meta name="description" content="Choose a grade and a skill. Practise BC math and English online or print a worksheet with a separate answer key. English, 한국어, 日本語, 中文.">
   <meta name="referrer" content="no-referrer">
-  <link rel="icon" href="jiyu.svg" type="image/svg+xml">
+  <link id="favicon" rel="icon" href="jiyu.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script defer src="content.js"></script>
   <script defer src="strings.js"></script>
-  <script defer src="schools.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <div id="screen">
     <header>
       <div class="wrap bar">
-        <a class="brand" href="./" id="home"><img src="jiyu.svg" width="46" height="46" alt="">Learn with <b>Jiyu</b></a>
-        <div class="locale">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/>
-          </svg>
-          <select id="language" aria-label="Language">
-            <option value="en" lang="en">English</option>
-            <option value="ko" lang="ko">한국어</option>
-            <option value="ja" lang="ja">日本語</option>
-            <option value="zh" lang="zh-Hans">简体中文</option>
-          </select>
+        <a class="brand" href="./" id="home"><img id="brand-mascot" src="jiyu.svg" width="46" height="46" alt="">Learn with <b>Jiyu</b></a>
+        <div class="header-controls">
+          <div class="locale">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/>
+            </svg>
+            <select id="language" aria-label="Language">
+              <option value="en" lang="en">English</option>
+              <option value="ko" lang="ko">한국어</option>
+              <option value="ja" lang="ja">日本語</option>
+              <option value="zh" lang="zh-Hans">简体中文</option>
+            </select>
+          </div>
+          <button type="button" id="settings" class="settings-button" data-action="settings" aria-label="Settings" title="Settings" aria-haspopup="dialog" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2.8h4l.6 2.5 1.6.9 2.5-.8 2 3.5-1.9 1.7v2l1.9 1.8-2 3.4-2.5-.8-1.6.9-.6 2.5h-4l-.6-2.5-1.6-.9-2.5.8-2-3.4 1.9-1.8v-2L3.3 9l2-3.5 2.5.8 1.6-.9z"/>
+              <circle cx="12" cy="11.6" r="3"/>
+            </svg>
+          </button>
         </div>
       </div>
     </header>

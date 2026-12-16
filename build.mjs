@@ -2,7 +2,7 @@
 import { mkdir, copyFile, readdir } from 'node:fs/promises';
 const root = new URL('.', import.meta.url);
 const out = new URL('dist/', root);
-const assets = ['index.html','style.css','app.js','content.js','strings.js','schools.js','fn1.html','jiyu.svg','coast.svg'];
+const assets = ['index.html','style.css','app.js','content.js','strings.js','fn1.html','jiyu.svg','coast.svg','jiyu-sloth-icon.svg','coast-sloth.svg','jiyu-bear-icon.svg','coast-bear.svg'];
 await mkdir(out,{recursive:true});
 for (const file of await readdir(out)) {
   if (!assets.includes(file)) throw new Error('Unexpected file in dist/: '+file);

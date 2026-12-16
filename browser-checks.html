@@ -16,6 +16,8 @@ function initPrint(){
 window.addEventListener('load',initPrint);
 function validate(){
  const errors=[];let count=0,pages=0,max=0,which='',flow=0;
+ let priorMascot=null;
+ try { priorMascot=localStorage.getItem('jiyu:mascot'); } catch {}
  const eq=(test,msg)=>{if(!test)throw Error(msg);flow++};
  for(const frame of document.querySelectorAll('iframe')) {
  const d=frame.contentDocument, w=frame.contentWindow;
@@ -24,20 +26,40 @@ function validate(){
  const set=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:true}))};
  const field=(id,v)=>set(d.getElementById(id),v);
  const boardName=n=>qa('#district option').find(op=>op.value.endsWith('SD'+n)).value;
- const district=()=>q('#district'), school=()=>q('#school'), home=()=>q('#home').click();
+ const district=()=>q('#district'), home=()=>q('#home').click();
  const stamp=()=>q('#paper').innerHTML;
  const en=()=>field('language','en');
  const choose=(t)=>{click('#grade-'+t.grade);click('#subject-'+t.subject);click('#'+t.id)};
  const ids=w.JIYU_CONTENT, langs=['en','ko','ja','zh'];
+ const portraits={beaver:'jiyu.svg',sloth:'jiyu-sloth-icon.svg',bear:'jiyu-bear-icon.svg'};
+ const scenes={beaver:'coast.svg',sloth:'coast-sloth.svg',bear:'coast-bear.svg'};
  try {
  for(const lang of langs){
  field('language',lang);
  if(frame.id!=='letter') {
  home();field('district','');
- eq(!district().value && school().disabled && !district().required && !school().required,'district/school optional');
- eq(!!q('.hero #district')&&district().labels.length===1&&school().labels.length===1,'labels in home');
- field('district',boardName('41'));field('school','04141033');
- eq(school().value==='04141033'&&school().selectedOptions[0].text==='Kitchener Elementary','BC public school');
+ const settings=q('#settings'), labels=w.JIYU_LABELS, i=langs.indexOf(lang);
+ eq(settings.getAttribute('aria-label')===labels.settings[i],'settings localized');
+ click('#settings');
+ eq(q('#dialog-title').textContent===labels.settings[i]&&q('.mascots').closest('fieldset').querySelector('legend').textContent===labels.chooseMascot[i],'picker localized');
+ eq(qa('[name=mascot]').length===3&&qa('[name=mascot]:checked').length===1,'three mascot choices and one selected');
+ const original= q('[name=mascot]:checked').value;
+ for(const key of Object.keys(portraits)){
+   const option=q('[name=mascot][value='+key+']');
+   eq(option.labels[0].textContent.trim()===labels[key][i],'character label localized');
+   option.click();
+   eq(q('#brand-mascot').getAttribute('src')===portraits[key]&&q('#hero-mascot').getAttribute('src')===scenes[key]&&q('#favicon').getAttribute('href')===portraits[key],'matching visible assets');
+   eq(q('#hero-mascot').alt===labels[{beaver:'friend',sloth:'friendSloth',bear:'friendBear'}[key]][i],'banner alt localized');
+   const card=option.nextElementSibling;
+   eq(card.getBoundingClientRect().width>=44&&card.scrollWidth<=card.clientWidth+1,'touch target and text width');
+ }
+ click('[name=mascot][value='+original+']');
+ click('dialog [data-action=close]');
+ eq(!q('dialog').open&&q('#settings')===settings,'settings closes without replacing header');
+ eq(!district().value && !district().required, 'district optional');
+ eq(!!q('.hero #district') && district().labels.length===1 && qa('#district option').length===13, 'district only in banner');
+ eq(!q('#school') && !q('#regionNote') && !district().hasAttribute('aria-describedby'),'no school selector or region sentence');
+ field('district',boardName('41'));
  for(let g=0;g<8;g++){
  click('#grade-'+g);
  eq(qa('.unit').every(e=>e.id.startsWith('g'+g+'-')),'grade topics');
@@ -62,15 +84,18 @@ function validate(){
  }
  count++;
  if(d.documentElement.scrollWidth>w.innerWidth)errors.push([w.innerWidth,lang,g,'width',d.documentElement.scrollWidth]);
- for(const el of d.querySelectorAll('.unit,.grades span,.option,.buttons button,.bar,.school-picker,.worksheet')){
+ for(const el of d.querySelectorAll('.unit,.grades span,.option,.buttons button,.bar,.worksheet')){
  if(el.scrollWidth>el.clientWidth+1)errors.push([w.innerWidth,lang,g,el.className,el.scrollWidth,el.clientWidth]);
  }
  }
- en();eq(school().value==='04141033'&&district().value===boardName('41'),'locale carries school');
+ en();eq(district().value===boardName('41'),'locale carries district');
  field('language',lang);
- field('district',boardName('39'));
- eq(school().value===''&&!school().querySelector('option[value="04141033"]'),'district clears mismatched school');
- field('district','');eq(school().disabled,'region reset');
+ const samePaper=stamp(), sameSheet=q('.worksheet').innerHTML, address=w.location.href;
+ for (const option of [...district().options]){
+   field('district',option.value);
+   eq(district().value===option.value && stamp()===samePaper && q('.worksheet').innerHTML===sameSheet && w.location.href===address,'district is not part of worksheet or URL');
+ }
+ field('district','');eq(!district().value,'reset district');
  click('#grade-3');choose(ids.find(x=>x.id==='g5-fractions'));
  const paper=stamp();click('#new');const updated=stamp();
  eq(updated!==paper&&q('.sample-code').textContent==='J1-G5-FRACTIONS-02','new set');
@@ -91,13 +116,16 @@ function validate(){
  click('#advance');
  }
  eq(q('.cheer p').textContent.includes('5 / 6'),'round score');
+ click('#settings');click('[name=mascot][value=sloth]');
+ eq(q('.cheer img').getAttribute('src')===portraits.sloth&&q('.cheer p').textContent.includes('5 / 6')&&updated===stamp(),'settings updates results without changing answers or print');
+ click('[name=mascot][value='+original+']');click('dialog [data-action=close]');
  click('[data-action=missed]');eq(q('#prompt').textContent===first&&q('progress').max===1,'retry missed only');
  click('#pick-'+correct[0]);click('#advance');click('#advance');
  eq(q('.cheer p').textContent.includes('1 / 1')&&updated===stamp(),'retry keeps original six for print');
  click('[data-action=home]');
- field('district',boardName('41'));field('school','04141033');click('#grade-0');click('#subject-ela');
+ field('district',boardName('41'));click('#grade-0');click('#subject-ela');
  click('[data-action=reopen]');q('#read-code').value='j1-g5-fractions-02';click('dialog button[type=submit]');
- eq(school().value==='04141033'&&updated===stamp()&&q('.sample-code').textContent==='J1-G5-FRACTIONS-02','reopen J1 independent of school');
+ eq(district().value===boardName('41')&&updated===stamp()&&q('.sample-code').textContent==='J1-G5-FRACTIONS-02','reopen J1 independent of district');
  click('#start');eq(q('#prompt').textContent===first&&q('#advance').disabled,'restored code doesn’t recover answers');
  click('#pick-0');click('[data-action=exit]');click('dialog [data-action=close]');eq(q('#pick-0').getAttribute('aria-pressed')==='true','cancel exit');
  click('[data-action=exit]');click('dialog [data-action=home]');
@@ -117,6 +145,10 @@ function validate(){
  }
  } catch(e) {errors.push([w.innerWidth,e.message,e.stack]);}
  }
+ try {
+   if (priorMascot===null) localStorage.removeItem('jiyu:mascot');
+   else localStorage.setItem('jiyu:mascot',priorMascot);
+ } catch {}
  $('results').textContent=JSON.stringify({passed: count===96 && pages===400 && max>0 && !errors.length,count,pages,flow,max,which,errors},null,2);
 }
 </script>
