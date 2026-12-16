@@ -24,3 +24,7 @@ The links go to the grade-level learning standards and elaborations published by
 - Languages: English, Korean, Japanese and Simplified Chinese. English sentences and words being learned remain in English. Directions and feedback are localized. Some math prompts and worked examples use language-independent notation. Adults can read the early-reader prompts aloud.
 - The K–7 content generator is independent of the previous FN1 worksheet format.
 - Run `node check-content.cjs` after content edits. It validates the structure, four-language entries, deterministic behaviour, URL mapping, answer keys and choice uniqueness across sample sets. It is not a substitute for classroom review or a professional translation audit. No child or school data is used by these checks.
+
+## Illustrated worksheets
+
+J3 adds a visual version for each available skill, with pictures, fraction strips, number models, tables or reading clues as appropriate. Text alternatives describe the visual information without stating the answer. The worksheet, answer key and online practice use the same generated model. Open drawings or explanations are for paper; the online quiz scores only the objective part. J1 and J2 still recover their original text versions.

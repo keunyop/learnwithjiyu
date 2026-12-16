@@ -5,7 +5,7 @@
   // Nothing about the person practising is put into the code or the URL.
   const $ = id => document.getElementById(id);
   const main = $('main'), dialog = $('dialog'), footer = $('footer');
-  const topics = window.JIYU_CONTENT, variants = window.JIYU_VARIANTS;
+  const topics = window.JIYU_CONTENT, variants = window.JIYU_WORKSHEETS;
   const languages = ['en', 'ko', 'ja', 'zh'];
   const preferred = (navigator.language || 'en').split('-')[0];
   let locale = languages.includes(preferred) ? preferred : 'en';
@@ -76,12 +76,12 @@
     return `<svg aria-hidden="true" class="tool" viewBox="0 0 44 44" fill="none" stroke="#203a3c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${icons[name]}</svg>`;
   }
 
-  let grade = 3, subject = '', topic = null, number = 1, type = 'choose', level = 'standard';
+  let grade = 3, subject = '', topic = null, number = 1, type = 'visual', level = 'standard';
   let screen = 'choose', questions = [], round = [], pos = 0, picks = [];
   let choice = null, checked = false, district = '', printKey = true, printEnglish = false;
   const code = () => variants.encode(topic.id,type,level,number);
   const variantMeta = (lang = locale) => `${esc(variants.types[type][lang])} · ${esc(variants.levels[level][lang])}`;
-  const directions = (lang = locale) => t(type==='check'?'judgePaper':'circle','',lang);
+  const directions = (lang = locale) => t(type==='visual'?'visualDirections':type==='check'?'judgePaper':'circle','',lang);
   const variantOptions = (options, selected) => Object.entries(options).map(([id,label])=>
     `<option value="${id}" ${id===selected?'selected':''}>${esc(label[locale])}</option>`).join('');
   const nextSet = () => number === 9999 ? 1 : number + 1;
@@ -162,8 +162,59 @@
     </li>`).join('')}</ol>`;
   }
 
+  function localized(text, lang) {
+    return text ? esc(typeof text==='string'?text:text[lang] || text.en || '') : '';
+  }
+
+  function figure(q, lang, key=false) {
+    return (q.visual || (key && q.visualSolution))
+      ? `<div class="visual-figure">${variants.render(topic.id,q,lang,key)}</div>` : '';
+  }
+
+  function response(q, lang, paper) {
+    if (q.printStyle==='embedded') return '';
+    if (q.printStyle==='write') {
+      return `<p class="visual-blank"><span>${t('answerBlank','',lang)}</span><i aria-hidden="true"></i></p>`;
+    }
+    return `<div class="${paper?'alternatives':'sample-options'}">${q.choices.map((item,i)=>
+      `<span><b>${letter(i)}</b><span>${esc(item[lang])}</span></span>`).join('')}</div>`;
+  }
+
+  function extended(q, lang, key) {
+    if (!q.followUp?.prompt) return '';
+    if (key) return q.followUp.sample ? `<p class="visual-sample">${localized(q.followUp.sample,lang)}</p>` : '';
+    const draw = q.followUp.style==='draw';
+    return `<div class="visual-followup"><p>${localized(q.followUp.prompt,lang)}</p>
+      ${draw?'<div class="draw-space" aria-hidden="true"></div>':'<div class="write-space" aria-hidden="true"><i></i><i></i></div>'}
+    </div>`;
+  }
+
+  function visualList(lang, paper, key=false, translatedAnswers=lang) {
+    const groups = [];
+    questions.forEach((q,i) => {
+      const heading = localized(q.section,lang) || t('visualGroup','',lang);
+      if (groups.at(-1)?.heading!==heading) groups.push({heading, items:[]});
+      groups.at(-1).items.push({q,index:i});
+    });
+    return `<div class="visual-lessons">${groups.map(({heading,items},i)=>`<section class="visual-group">
+      <h3><span class="section-index" aria-hidden="true">${letter(i)||i+1}</span>${heading}</h3>
+      <ol class="visual-grid${items.some(({q})=>q.wide||q.followUp)?' visual-grid-wide':''}" role="list" start="${items[0].index+1}">
+        ${items.map(({q,index})=>`<li class="visual-cell" data-item="${index+1}">
+          <span class="visual-num" aria-hidden="true">${index+1}</span>
+          <div class="visual-task">
+            ${key?`<p class="visual-key-answer" lang="${langTag(translatedAnswers)}"><strong>${q.printStyle==='write'||q.printStyle==='embedded'?'':letter(q.answer)+'. '}${esc(q.choices[q.answer][translatedAnswers])}</strong></p>`
+              :`<p class="question-prompt">${esc(q.prompt[lang])}</p>`}
+            ${figure(q,lang,key)}
+            ${key?`<p class="visual-why">${esc(q.explanation[lang])}</p>`:response(q,lang,paper)}
+            ${extended(q,lang,key)}
+          </div>
+        </li>`).join('')}
+      </ol>
+    </section>`).join('')}</div>`;
+  }
+
   function preview() {
-    return `<section class="worksheet" aria-labelledby="worksheet">
+    return `<section class="worksheet${type==='visual'?' visual-preview':''}" aria-labelledby="worksheet">
       <header class="preview-header">
         <p class="eyebrow">${t('preview')}</p>
         <h2 id="worksheet" tabindex="-1">${esc(topic.title[locale])}</h2>
@@ -185,13 +236,13 @@
         </div>
       </div>
       <p class="worksheet-directions">${directions()}</p>
-      ${questionList(locale,'sample-options')}
+      ${type==='visual'?visualList(locale,false):questionList(locale,'sample-options')}
       <p class="sample-code">${code()}</p>
     </section>`;
   }
 
   function practiceView() {
-    const q = round[pos], good = choice === q.answer;
+    const q = round[pos], good = choice === q.answer, prompt = (q.onlinePrompt || q.prompt)[locale];
     return `<section class="work">
       <div class="worktop"><button data-action="exit" class="close" aria-label="${t('finish')}">${icon('close')}</button>
         <div class="meter"><progress aria-label="${t('progress')}" max="${round.length}" value="${picks.length}">${picks.length}</progress></div>
@@ -199,7 +250,8 @@
       </div>
       <div class="exercise">
         <p class="skill">${title()} <span class="quiz-mode">${variantMeta()}</span></p>
-        <h1 id="prompt" tabindex="-1" class="${q.prompt[locale].length>24?'long':''}">${esc(q.prompt[locale])}</h1>
+        <h1 id="prompt" tabindex="-1" class="${prompt.length>24?'long':''}">${esc(prompt)}</h1>
+        ${type==='visual'?`<div class="online-visual">${figure(q,locale)}</div>`:''}
         <div role="group" class="choices" aria-labelledby="prompt">
           ${q.choices.map((item,i)=>`<button type="button" id="pick-${i}" data-action="pick" data-index="${i}"
             aria-pressed="${choice===i}" class="option ${checked?(q.answer===i?'yes':choice===i?'no':'') : ''}" ${checked?'disabled':''}>
@@ -211,10 +263,13 @@
           ${mascot()}
           <div><b>${good?t('correct'):t('rethink')}</b>
           ${good?'':`<p>${t('solution',esc(q.choices[q.answer][locale]))}</p>`}
-          <p>${esc(q.explanation[locale])}</p></div>
+          <p>${esc(q.explanation[locale])}</p>
+          ${type==='visual'&&q.visualSolution?`<div class="worked-visual">${figure(q,locale,true)}</div>`:''}</div>
         </div>`:''}
         <div class="advance"><button class="primary" id="advance" data-action="${checked?'next':'check'}"
           ${choice===null?'disabled':''}>${!checked?t('check'):pos+1===round.length?t('show'):t('next')}</button></div>
+        ${type==='visual'&&q.followUp?.prompt?`<aside class="paper-note"><strong>${t('paperExtra')}</strong>
+          <p>${localized(q.followUp.prompt,locale)}</p><p class="subtle">${t('notGraded')}</p></aside>`:''}
       </div>
     </section>`;
   }
@@ -231,10 +286,11 @@
       </div>
       <details><summary>${t('recap')}</summary>
         <ol>${round.map((q,i)=>`<li>
-          <strong>${esc(q.prompt[locale])}</strong>
+          <strong>${esc((q.onlinePrompt || q.prompt)[locale])}</strong>
           ${picks[i]!==q.answer?`<p>${t('yours',esc(q.choices[picks[i]][locale]))}</p>`:''}
           <p class="solution">${t('solution',esc(q.choices[q.answer][locale]))}</p>
           <p>${esc(q.explanation[locale])}</p>
+          ${type==='visual'&&q.visualSolution?figure(q,locale,true):''}
         </li>`).join('')}</ol>
       </details>
       <div class="after">
@@ -248,6 +304,7 @@
   function paper() {
     if (!topic) { $('paper').innerHTML = ''; return; }
     const lang = printEnglish ? 'en' : locale;
+    if (type==='visual') { visualPaper(lang); return; }
     const sheetHeader = (key, l) => `<div class="paperhead">
       <div class="paper-brand"><b>Learn with Jiyu</b><span>${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
       <h1>${key?t('key','',l):esc(topic.title[l])}</h1>
@@ -266,6 +323,24 @@
         <span class="item-number" aria-hidden="true">${pad(i+1)}</span>
         <div class="question-body"><strong lang="${langTag(lang)}">${letter(q.answer)}. ${esc(q.choices[q.answer][lang])}</strong>
           <p>${esc(q.explanation[locale])}</p></div></li>`).join('')}</ol>${foot(locale)}</section>`:'');
+  }
+
+  function visualPaper(lang) {
+    const heading = (key,l) => `<header class="visual-heading">
+      <div class="visual-topline"><b>Learn with Jiyu</b><span>BC · ${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
+      <h1>${key?t('key','',l):esc(topic.title[l])}</h1>
+      <div class="visual-subline"><span>${key?esc(topic.title[l]):directions(l)}</span><strong>${t('count',questions.length,l)}</strong></div>
+      <div class="visual-paper-meta"><span>${variantMeta(l)}</span>${key?'':`<span class="student-label">
+          <span>${t('paperName','',l)} <i aria-hidden="true"></i></span>
+          <span>${t('paperDate','',l)} <i aria-hidden="true"></i></span>
+        </span>`}</div>
+    </header>`;
+    const foot = l => `<div class="paperfoot"><span>${t('sheetCode','',l)}</span><b>${code()}</b></div>`;
+    $('paper').innerHTML = `<section class="sheet visual-sheet" data-topic="${topic.id}" data-subject="${topic.subject}" data-grade="${topic.grade}" lang="${langTag(lang)}">
+      ${heading(false,lang)}${visualList(lang,true)}${foot(lang)}
+    </section>` + (printKey?`<section class="sheet key visual-sheet" data-subject="${topic.subject}" data-grade="${topic.grade}" lang="${langTag(locale)}">
+      ${heading(true,locale)}${visualList(locale,true,true,lang)}${foot(locale)}
+    </section>`:'');
   }
 
   function modal(name, body) {

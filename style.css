@@ -231,6 +231,43 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
 .sample-options > span, .alternatives > span { display: inline-flex; align-items: baseline; gap: .3em; max-width: 100% }
 .sample-options b { color: var(--teal) }
 .sample-code { margin-top: .65rem; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere }
+.visual-preview #worksheet, .visual-heading h1 { font-family: Georgia, "Noto Serif CJK", serif; font-weight: 760 }
+.visual-lessons { display: grid; gap: 1rem; margin-top: .65rem }
+.visual-group h3 { display: flex; align-items: center; gap: .6em; margin: 0 0 .5em; font-size: 1rem; color: var(--dark) }
+.section-index { border-inline-end: 1.5px solid var(--teal); padding-inline-end: .55em; color: var(--teal); font-weight: 800 }
+.visual-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem .95rem; list-style: none; padding: 0 }
+.visual-grid-wide { grid-template-columns: minmax(0,1fr) }
+.visual-cell { display: grid; grid-template-columns: auto minmax(0,1fr); align-content: start; gap: .45rem; padding: .7rem; min-width: 0;
+  border: 1px solid var(--line); border-radius: .7rem; background: #fff; }
+.visual-num { display: grid; place-items: center; width: 1.65em; height: 1.65em; border: 1px solid var(--teal); border-radius: 50%; color: var(--teal);
+  font-size: .85em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.visual-task { min-width: 0; overflow-wrap: anywhere }
+.visual-task > .question-prompt { font-weight: 650 }
+.visual-figure { min-width: 0; max-width: 100%; margin: .35em 0; color: var(--ink); overflow-wrap: anywhere }
+.visual-figure svg { display: block; max-width: min(100%,320px); height: auto }
+.visual-figure table { border-collapse: collapse; max-width: 100%; font-size: .91em }
+.visual-figure th, .visual-figure td { border: 1px solid #b4c7c2; padding: .22em .36em; text-align: start }
+.visual-figure th { font-weight: 760 }
+.visual-figure caption { font-size: .91em; font-weight: 700; text-align: start; margin-bottom: .18em }
+.visual-blank { color: var(--muted); display: flex; align-items: baseline; gap: .38em; font-size: .88em; margin-top: .55em; }
+.visual-blank i { width: min(7em,65%); border-bottom: 1px solid #617d79; transform: translateY(.08em); }
+.visual-followup { margin-top: .5em }
+.visual-followup p { color: var(--ink); font-size: .93em }
+.write-space { display: grid; gap: .75em; padding-top: .75em }
+.write-space i { border-bottom: 1px solid #b1c3bf }
+.draw-space { min-height: 2.35em; border: 1px dashed #a7b9b5; border-radius: .28rem; margin-top: .35em }
+.online-visual { width: min(100%,34rem); margin: .75rem auto 1.1rem }
+.online-visual .visual-figure > svg { margin-inline: auto }
+.worked-visual { margin-top: .35em }
+.paper-note { border-inline-start: 2px solid var(--teal); margin: .9rem 0 .2rem; padding-inline-start: .65rem; font-size: .93rem }
+.paper-note p { margin-top: .2rem }
+.visual-why, .visual-sample { margin-top: .25em }
+@media screen and (max-width: 42rem) {
+  .visual-grid { grid-template-columns: minmax(0,1fr) }
+  .visual-cell { padding: .55rem .45rem }
+  .visual-preview .practice-config select { padding-inline: .5rem 1.35rem; background-position: right .39rem center }
+}
+
 @media (min-width: 46rem) and (max-width: 58rem) {
   .units { gap: .6rem }
   .unit { padding-left: .7rem; gap: .6rem }
@@ -353,4 +390,52 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
   .sheet.key .question-list li p { font-size: 11pt; margin-top: .04in }
   .paperfoot { color: #222; border-top: 1.2pt solid #30383b; padding-top: .09in; break-inside: avoid }
   .paperfoot b { letter-spacing: .045em; overflow-wrap: anywhere }
+  .sheet.visual-sheet { color: #162b2e }
+  .visual-heading { border-bottom: 1.6pt solid #1f4b4a; padding: .04in 0 .10in; break-inside: avoid }
+  .visual-topline, .visual-subline, .visual-paper-meta { display: flex; justify-content: space-between; align-items: baseline; gap: .18in }
+  .visual-topline { color: #174644; font-size: 9pt; font-weight: 750; letter-spacing: .075em; text-transform: uppercase }
+  .visual-heading h1 { margin: .07in 0 .04in; font-size: 27pt; letter-spacing: -.027em; line-height: 1.08; }
+  .visual-subline { font-size: 10.5pt }
+  .visual-subline strong { white-space: nowrap }
+  .visual-paper-meta { margin-top: .07in; font-size: 8.7pt; font-weight: 750; color: #344b4c }
+  .student-label { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: .2in; width: min(52%,3.1in); }
+  .student-label > span { display: flex; align-items: baseline; gap: .25em; white-space: nowrap }
+  .student-label i { flex: 1; border-bottom: .65pt solid #64817b; transform: translateY(.05em) }
+  .visual-lessons { display: block; margin-top: .1in }
+  .visual-group { margin: 0 0 .1in; break-inside: avoid }
+  .visual-group h3 { font-size: 10.5pt; margin: 0 0 .035in; break-after: avoid }
+  .visual-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .035in .20in; }
+  .visual-grid-wide { grid-template-columns: minmax(0,1fr); }
+  .visual-cell { border: 0; border-bottom: .55pt dotted #92a4a0; border-radius: 0; gap: .08in; font-size: 10.75pt;
+    padding: .035in 0 .045in; break-inside: avoid; background: transparent }
+  .visual-num { font-size: 9pt; border-width: .65pt }
+  .visual-task > .question-prompt { font-weight: 500 }
+  .visual-figure { margin: .045in 0; break-inside: avoid }
+  .visual-figure svg { max-width: min(100%,2.92in); max-height: .82in }
+  .visual-figure table { font-size: 9.2pt; break-inside: avoid }
+  .visual-figure th, .visual-figure td { border-color: #879c96; padding: .13em .28em }
+  .visual-cell .alternatives { font-size: 9.6pt; gap: .035in .09in; margin-top: .04in }
+  .visual-cell .alternatives b { border-width: .6pt; }
+  .visual-blank { margin-top: .045in; font-size: 9pt }
+  .visual-followup { margin-top: .035in }
+  .visual-followup p { font-size: 9.5pt; }
+  .write-space { gap: .1in; padding-top: .085in }
+  .write-space i { border-bottom: .55pt solid #9caeaa }
+  .visual-sheet[data-topic="g5-fractions"] .write-space { gap: .23in; padding-top: .15in }
+  .draw-space { border-width: .68pt; min-height: .32in; margin-top: .055in; }
+  .visual-key-answer { font-size: 11pt; color: #174644 }
+  .visual-why, .visual-sample { line-height: 1.29; font-size: 9.8pt }
+  .visual-sheet[data-subject="ela"] .visual-group { margin-bottom: .13in }
+  .visual-sheet[data-subject="ela"] .visual-cell { font-size: 11.5pt; padding-block: .055in .072in }
+  .visual-sheet[data-subject="ela"] .visual-figure table { font-size: 10.75pt }
+  .visual-sheet[data-subject="ela"] .visual-cell .alternatives { font-size: 10.4pt }
+  .visual-sheet[data-subject="ela"] .alternatives > span { flex: 0 1 auto; max-width: 100% }
+  .visual-sheet:is([data-topic="g2-endmarks"],[data-topic="g3-contractions"]) .write-space { gap: .18in; padding-top: .12in }
+  .visual-sheet[data-topic="g0-letters"] .draw-space { min-height: .94in }
+  .visual-sheet[data-subject="ela"]:is([data-grade="0"],[data-grade="1"],[data-grade="2"]) .visual-cell .alternatives { font-size: 11.25pt }
+  .visual-sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-cell { min-height: .95in; padding-block: .075in .085in; font-size: 11.75pt }
+  .visual-sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-figure svg { max-width: min(100%,3.2in); max-height: .98in }
+  .visual-sheet:not(.key):is([data-grade="0"],[data-grade="1"]) .visual-blank i { width: min(11em,75%) }
+  .visual-sheet .paperfoot { margin-top: .08in; font-size: 9pt; color: #174644; border-width: .9pt; }
+
 }

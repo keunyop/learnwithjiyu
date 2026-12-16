@@ -31,7 +31,7 @@ function validate(){
  const en=()=>field('language','en');
  const grader=g=>field('grade-picker',String(g));
  const choose=(t)=>{grader(t.grade);click('#subject-'+t.subject);click('#'+t.id)};
- const ids=w.JIYU_CONTENT, v=w.JIYU_VARIANTS, langs=['en','ko','ja','zh'];
+ const ids=w.JIYU_CONTENT, v=w.JIYU_WORKSHEETS, langs=['en','ko','ja','zh'];
  const portraits={beaver:'jiyu.svg',sloth:'jiyu-sloth-icon.svg',bear:'jiyu-bear-icon.svg'};
  const scenes={beaver:'coast.svg',sloth:'coast-sloth.svg',bear:'coast-bear.svg'};
  try {
@@ -61,6 +61,9 @@ function validate(){
  eq(!!q('.hero #district') && district().labels.length===1 && qa('#district option').length===13, 'district only in banner');
  eq(!q('#school') && !q('#regionNote') && !district().hasAttribute('aria-describedby'),'no school selector or region sentence');
  field('district',boardName('41'));
+ grader(5);click('#subject-math');click('#g5-fractions');
+ if(lang==='en') eq(q('#practice-type').value==='visual','illustrated is the default');
+ field('practice-type','choose');field('practice-level','standard');
  for(let g=0;g<8;g++){
  grader(g);
  eq(qa('#grade-picker option').length===8 && q('#grade-picker').value===String(g) && q('.header-title #grade-picker') && q('#grade-picker').labels.length===1,'header grade picker');
@@ -145,16 +148,44 @@ function validate(){
  eq(q('#practice-type').value==='check'&&q('#practice-level').value==='challenge'&&variantPaper===stamp(),'J2 restores same mode, level and exact paper');
  click('[data-action=reopen]');q('#read-code').value='j1-g5-fractions-02';click('dialog button[type=submit]');
  eq(q('#practice-type').value==='choose'&&q('#practice-level').value==='standard'&&updated===stamp(),'J1 resets variant and restores exact paper');
+ // Illustrated fractions: grouped visuals, paper-only work, and J3 restores the same diagram.
+ const j3=v.encode('g5-fractions','visual','standard',1);
+ function reopen(code){
+   click('[data-action=reopen]');q('#read-code').value=code;click('dialog button[type=submit]');
+ }
+ reopen(j3);
+ eq(q('#practice-type').value==='visual'&&q('.sample-code').textContent===j3&&qa('.visual-preview .visual-group').length===3,'J3 restores illustrated groups');
+ eq(qa('.visual-preview .visual-cell').length===6&&qa('.visual-preview .visual-cell svg').length>=4,'visual fractions on most items');
+ eq(q('.visual-preview .visual-followup') && !q('.visual-preview .visual-sample'),'no preview solution');
+ const example=q('.visual-preview .visual-figure svg').outerHTML, worksheet=stamp();
+ eq(example===q('.visual-sheet:not(.key) .visual-figure svg').outerHTML,'print and preview have same SVG');
+ click('#start');eq(example===q('.online-visual svg').outerHTML,'online has same SVG');
+ const sample=v.generate('g5-fractions','visual','standard',1)[0];
+ eq(q('#prompt').textContent===sample.onlinePrompt[lang]&&sample.onlinePrompt[lang]!==sample.prompt[lang],'online shading prompt asks what would be shaded, without claiming paper controls');
+ const answer=sample.answer;
+ click('#pick-'+answer);click('#advance');
+ eq(q('#feedback.ok')&&q('.worked-visual svg'),'drawn model shown in feedback');
+ click('[data-action=exit]');click('dialog [data-action=home]');
+ reopen(j3);eq(stamp()===worksheet,'reopening J3 retains exact print');
+ click('[data-action=print]');click('#key');eq(qa('#paper .sheet').length===1,'J3 no key print');
+ click('#key');eq(qa('#paper .sheet.key').length===1,'J3 separate key restored');click('dialog [data-action=close]');
+ reopen('j1-g5-fractions-01');eq(!q('.visual-preview')&&!q('.visual-sheet'),'J1 remains the text format');
  } else {
  // One set of each skill and every question type/level against Letter usable height.
  for(const unit of ids) {
    grader(unit.grade===0?1:0);choose(unit);
-   for(const type of Object.keys(v.types)) for(const level of Object.keys(v.levels)){
+   for(const type of ['choose','check','visual']) for(const level of Object.keys(v.levels)){
      field('practice-type',type);field('practice-level',level);
      const h=qa('.sheet').map(x=>x.scrollHeight);
      pages+=h.length;
      if(Math.max(...h)>max){ max=Math.max(...h);which=[lang,unit.id,type,level,'01'].join(' '); }
      if(h.length!==2||h.some(n=>n>955))errors.push([lang,unit.id,type,level,h.join('/')]);
+     if (type==='visual') {
+       eq(qa('.visual-sheet:not(.key) .visual-cell').length===6&&qa('.visual-sheet.key .visual-cell').length===6,'J3 all six print tasks and key');
+       for (const node of qa('.visual-sheet .visual-task, .visual-sheet .visual-figure, .visual-sheet table')){
+         if(node.scrollWidth>node.clientWidth+2)errors.push([lang,unit.id,type,level,'figure overflow',node.className,node.scrollWidth,node.clientWidth]);
+       }
+     }
    }
  }
  // Longer ELA prompt + suggested-answer combinations beyond the first seed.
@@ -175,6 +206,6 @@ function validate(){
    if (priorMascot===null) localStorage.removeItem('jiyu:mascot');
    else localStorage.setItem('jiyu:mascot',priorMascot);
  } catch {}
- $('results').textContent=JSON.stringify({passed: count===96 && pages===1216 && max>0 && !errors.length,count,pages,flow,max,which,errors},null,2);
+ $('results').textContent=JSON.stringify({passed: count===96 && pages===1816 && max>0 && !errors.length,count,pages,flow,max,which,errors},null,2);
 }
 </script>
