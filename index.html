@@ -17,7 +17,22 @@
   <div id="screen">
     <header>
       <div class="wrap bar">
-        <a class="brand" href="./" id="home"><img id="brand-mascot" src="jiyu.svg" width="46" height="46" alt="">Learn with <b>Jiyu</b></a>
+        <div class="header-title">
+          <a class="brand" href="./" id="home"><img id="brand-mascot" src="jiyu.svg" width="46" height="46" alt="">Learn with <b>Jiyu</b></a>
+          <label class="grade-picker" for="grade-picker" id="grade-control" hidden>
+            <span class="sr" id="grade-label">Choose a grade</span>
+            <select id="grade-picker" name="grade">
+              <option value="0">Kindergarten</option>
+              <option value="1">Grade 1</option>
+              <option value="2">Grade 2</option>
+              <option value="3" selected>Grade 3</option>
+              <option value="4">Grade 4</option>
+              <option value="5">Grade 5</option>
+              <option value="6">Grade 6</option>
+              <option value="7">Grade 7</option>
+            </select>
+          </label>
+        </div>
         <div class="header-controls">
           <div class="locale">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">

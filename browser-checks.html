@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Learn with Jiyu · responsive checks</title>
 <style>body{font:15px sans-serif}iframe{display:inline-block;vertical-align:top;border:1px solid red}#mobile{display:flex;flex-wrap:wrap;gap:8px}#results{white-space:pre-wrap}</style>
-<div><a href="index.html">Desktop</a> | <button onclick="validate()">Validate 4 languages by grade and viewport + paper</button></div>
-<p>Run from a local HTTP origin. This checks layout, not printer hardware.</p><pre id="results">Ready</pre>
+<div><a href="index.html">Desktop</a> | <button id="run" disabled onclick="validate()">Validate 4 languages by grade and viewport + paper</button></div>
+<p>Run from a local HTTP origin. This checks layout, not printer hardware.</p><pre id="results">Loading…</pre>
 <div id="mobile"><iframe title="320 phone" src="index.html" width="320" height="680"></iframe><iframe title="390 phone" src="index.html" width="390" height="844"></iframe><iframe title="Tablet" src="index.html" width="768" height="1024"></iframe></div>
 <iframe title="Letter" id="letter" src="index.html" width="696" height="1000"></iframe>
 <script>
@@ -13,7 +13,7 @@ function initPrint(){
  copy.innerHTML=Array.from(css.cssRules,r=>r.cssText).join('\n');
  doc.head.appendChild(copy);
 }
-window.addEventListener('load',initPrint);
+window.addEventListener('load',()=>{initPrint();$('results').textContent='Ready';$('run').disabled=false});
 function validate(){
  const errors=[];let count=0,pages=0,max=0,which='',flow=0;
  let priorMascot=null;
@@ -29,8 +29,9 @@ function validate(){
  const district=()=>q('#district'), home=()=>q('#home').click();
  const stamp=()=>q('#paper').innerHTML;
  const en=()=>field('language','en');
- const choose=(t)=>{click('#grade-'+t.grade);click('#subject-'+t.subject);click('#'+t.id)};
- const ids=w.JIYU_CONTENT, langs=['en','ko','ja','zh'];
+ const grader=g=>field('grade-picker',String(g));
+ const choose=(t)=>{grader(t.grade);click('#subject-'+t.subject);click('#'+t.id)};
+ const ids=w.JIYU_CONTENT, v=w.JIYU_VARIANTS, langs=['en','ko','ja','zh'];
  const portraits={beaver:'jiyu.svg',sloth:'jiyu-sloth-icon.svg',bear:'jiyu-bear-icon.svg'};
  const scenes={beaver:'coast.svg',sloth:'coast-sloth.svg',bear:'coast-bear.svg'};
  try {
@@ -61,7 +62,8 @@ function validate(){
  eq(!q('#school') && !q('#regionNote') && !district().hasAttribute('aria-describedby'),'no school selector or region sentence');
  field('district',boardName('41'));
  for(let g=0;g<8;g++){
- click('#grade-'+g);
+ grader(g);
+ eq(qa('#grade-picker option').length===8 && q('#grade-picker').value===String(g) && q('.header-title #grade-picker') && q('#grade-picker').labels.length===1,'header grade picker');
  eq(qa('.unit').every(e=>e.id.startsWith('g'+g+'-')),'grade topics');
  for(const subject of ['math','ela']){
  click('#subject-'+subject);
@@ -71,10 +73,10 @@ function validate(){
  click('#'+unit.id);
  eq(qa('.worksheet ol li').length===6&&qa('.option').length===0&&!q('.sheet.key').closest('#screen'),'six unanswered preview questions');
  const code='J1-'+unit.id.toUpperCase()+'-01';
- eq(q('.sample-code').textContent===code&&q('.paperfoot span').textContent===code,'same-subject unit switches update preview and print code');
+ eq(q('.sample-code').textContent===code&&q('.paperfoot b').textContent===code,'same-subject unit switches update preview and print code');
  const prompts=[...w.JIYU_GENERATE(unit.id,1)].map(x=>x.prompt[lang]);
- eq(JSON.stringify(qa('.worksheet li > strong').map(x=>x.textContent))===JSON.stringify(prompts) &&
-    JSON.stringify(qa('.sheet:not(.key) li > strong').map(x=>x.textContent))===JSON.stringify(prompts),'preview and print questions follow switched unit');
+ eq(JSON.stringify(qa('.worksheet li .question-body > strong').map(x=>x.textContent))===JSON.stringify(prompts) &&
+    JSON.stringify(qa('.sheet:not(.key) li .question-body > strong').map(x=>x.textContent))===JSON.stringify(prompts),'preview and print questions follow switched unit');
  if(list.length>1 && unit===list[1]){
    click('#start');
    eq(q('#prompt').textContent===prompts[0],'online question follows switched unit');
@@ -84,7 +86,7 @@ function validate(){
  }
  count++;
  if(d.documentElement.scrollWidth>w.innerWidth)errors.push([w.innerWidth,lang,g,'width',d.documentElement.scrollWidth]);
- for(const el of d.querySelectorAll('.unit,.grades span,.option,.buttons button,.bar,.worksheet')){
+ for(const el of d.querySelectorAll('.unit,.option,.buttons button,.bar,.worksheet')){
  if(el.scrollWidth>el.clientWidth+1)errors.push([w.innerWidth,lang,g,el.className,el.scrollWidth,el.clientWidth]);
  }
  }
@@ -96,7 +98,7 @@ function validate(){
    eq(district().value===option.value && stamp()===samePaper && q('.worksheet').innerHTML===sameSheet && w.location.href===address,'district is not part of worksheet or URL');
  }
  field('district','');eq(!district().value,'reset district');
- click('#grade-3');choose(ids.find(x=>x.id==='g5-fractions'));
+ grader(3);choose(ids.find(x=>x.id==='g5-fractions'));
  const paper=stamp();click('#new');const updated=stamp();
  eq(updated!==paper&&q('.sample-code').textContent==='J1-G5-FRACTIONS-02','new set');
  click('[data-action=print]');click('#key');eq(!q('.sheet.key'),'key optional');click('#key');
@@ -123,23 +125,47 @@ function validate(){
  click('#pick-'+correct[0]);click('#advance');click('#advance');
  eq(q('.cheer p').textContent.includes('1 / 1')&&updated===stamp(),'retry keeps original six for print');
  click('[data-action=home]');
- field('district',boardName('41'));click('#grade-0');click('#subject-ela');
+ field('district',boardName('41'));grader(0);click('#subject-ela');
  click('[data-action=reopen]');q('#read-code').value='j1-g5-fractions-02';click('dialog button[type=submit]');
  eq(district().value===boardName('41')&&updated===stamp()&&q('.sample-code').textContent==='J1-G5-FRACTIONS-02','reopen J1 independent of district');
  click('#start');eq(q('#prompt').textContent===first&&q('#advance').disabled,'restored code doesn’t recover answers');
  click('#pick-0');click('[data-action=exit]');click('dialog [data-action=close]');eq(q('#pick-0').getAttribute('aria-pressed')==='true','cancel exit');
  click('[data-action=exit]');click('dialog [data-action=home]');
+ // Reopen a non-default J2 through the same public code-entry form.
+ click('#practice-type');field('practice-type','check');field('practice-level','challenge');
+ const variant=v.generate('g5-fractions','check','challenge',2);
+ const current=v.encode('g5-fractions','check','challenge',2), variantPaper=stamp();
+ eq(q('.sample-code').textContent===current && /^J2-/.test(current) && qa('.worksheet li').length===6,'J2 variant code');
+ eq(q('.sheet .paper-meta').textContent.includes(v.levels.challenge[lang]) && q('.sheet .paper-lines')&&!q('.sheet.key .paper-lines'),'print metadata and handwriting lines');
+ eq(qa('.worksheet .sample-options > span').length===12,'two judge choices per question');
+ eq(q('.worksheet .question-body > strong').textContent===variant[0].prompt[lang],'variant preview matches generation');
+ click('#start');eq(q('#prompt').textContent===variant[0].prompt[lang]&&qa('.option').length===2,'J2 one-question online');
+ click('[data-action=exit]');
+ grader(2);click('[data-action=reopen]');q('#read-code').value=current;click('dialog button[type=submit]');
+ eq(q('#practice-type').value==='check'&&q('#practice-level').value==='challenge'&&variantPaper===stamp(),'J2 restores same mode, level and exact paper');
+ click('[data-action=reopen]');q('#read-code').value='j1-g5-fractions-02';click('dialog button[type=submit]');
+ eq(q('#practice-type').value==='choose'&&q('#practice-level').value==='standard'&&updated===stamp(),'J1 resets variant and restores exact paper');
  } else {
- // First two sets of each skill against Letter height after print margins.
+ // One set of each skill and every question type/level against Letter usable height.
  for(const unit of ids) {
-   click('#grade-'+(unit.grade===0?1:0));choose(unit);
-   for(let s=0;s<2;s++){
+   grader(unit.grade===0?1:0);choose(unit);
+   for(const type of Object.keys(v.types)) for(const level of Object.keys(v.levels)){
+     field('practice-type',type);field('practice-level',level);
      const h=qa('.sheet').map(x=>x.scrollHeight);
      pages+=h.length;
-     if(Math.max(...h)>max){ max=Math.max(...h);which=lang+' '+unit.id; }
-     if(h.some(v=>v>955))errors.push([lang,unit.id,s,h.join('/')]);
-     click('#new');
+     if(Math.max(...h)>max){ max=Math.max(...h);which=[lang,unit.id,type,level,'01'].join(' '); }
+     if(h.length!==2||h.some(n=>n>955))errors.push([lang,unit.id,type,level,h.join('/')]);
    }
+ }
+ // Longer ELA prompt + suggested-answer combinations beyond the first seed.
+ for(const [unit, seed] of [['g6-context',8],['g7-transitions',11]]){
+   click('[data-action=reopen]');
+   q('#read-code').value=v.encode(unit,'check','guided',seed);
+   click('dialog button[type=submit]');
+   const h=qa('.sheet').map(x=>x.scrollHeight);
+   pages+=h.length;
+   if(Math.max(...h)>max){max=Math.max(...h);which=[lang,unit,'check','guided',seed].join(' ')}
+   if(h.length!==2||h.some(n=>n>955))errors.push([lang,unit,seed,h.join('/')]);
  }
  }
  }
@@ -149,6 +175,6 @@ function validate(){
    if (priorMascot===null) localStorage.removeItem('jiyu:mascot');
    else localStorage.setItem('jiyu:mascot',priorMascot);
  } catch {}
- $('results').textContent=JSON.stringify({passed: count===96 && pages===400 && max>0 && !errors.length,count,pages,flow,max,which,errors},null,2);
+ $('results').textContent=JSON.stringify({passed: count===96 && pages===1216 && max>0 && !errors.length,count,pages,flow,max,which,errors},null,2);
 }
 </script>

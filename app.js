@@ -5,7 +5,7 @@
   // Nothing about the person practising is put into the code or the URL.
   const $ = id => document.getElementById(id);
   const main = $('main'), dialog = $('dialog'), footer = $('footer');
-  const topics = window.JIYU_CONTENT, makeSet = window.JIYU_GENERATE;
+  const topics = window.JIYU_CONTENT, variants = window.JIYU_VARIANTS;
   const languages = ['en', 'ko', 'ja', 'zh'];
   const preferred = (navigator.language || 'en').split('-')[0];
   let locale = languages.includes(preferred) ? preferred : 'en';
@@ -76,19 +76,25 @@
     return `<svg aria-hidden="true" class="tool" viewBox="0 0 44 44" fill="none" stroke="#203a3c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${icons[name]}</svg>`;
   }
 
-  let grade = 3, subject = '', topic = null, number = 1;
+  let grade = 3, subject = '', topic = null, number = 1, type = 'choose', level = 'standard';
   let screen = 'choose', questions = [], round = [], pos = 0, picks = [];
   let choice = null, checked = false, district = '', printKey = true, printEnglish = false;
-  const code = () => `J1-${topic.id.toUpperCase()}-${pad(number)}`;
+  const code = () => variants.encode(topic.id,type,level,number);
+  const variantMeta = (lang = locale) => `${esc(variants.types[type][lang])} · ${esc(variants.levels[level][lang])}`;
+  const directions = (lang = locale) => t(type==='check'?'judgePaper':'circle','',lang);
+  const variantOptions = (options, selected) => Object.entries(options).map(([id,label])=>
+    `<option value="${id}" ${id===selected?'selected':''}>${esc(label[locale])}</option>`).join('');
   const nextSet = () => number === 9999 ? 1 : number + 1;
   const missed = () => round.filter((q, index) => q.answer !== picks[index]);
   const title = () => `${gradeLabel(topic.grade)} · ${esc(topic.title[locale])}`;
-  function select(unit, set = 1) {
+  function select(unit, set = 1, form = type, difficulty = level) {
     topic = unit;
     grade = unit.grade;
     subject = unit.subject;
     number = set;
-    questions = makeSet(topic.id, number);
+    type = form;
+    level = difficulty;
+    questions = variants.generate(topic.id,type,level,number);
     clearRound();
   }
   function clearRound() {
@@ -127,16 +133,11 @@
       <img id="hero-mascot" class="scene" src="${mascots[selectedMascot].banner}" alt="${t(mascots[selectedMascot].alt)}" width="720" height="290">
     </section>
     <section class="chooser">
-      <fieldset><legend>${t('grade')}</legend><div class="grades">
-        ${Array.from({length:8},(_,g)=>`<label>
-          <input type="radio" id="grade-${g}" name="grade" value="${g}" aria-label="${gradeLabel(g)}" ${grade===g?'checked':''}>
-          <span>${g||'K'}</span></label>`).join('')}
-      </div></fieldset>
       <fieldset><legend>${t('chooseSubject')}</legend>
         <div class="subjects">${['math','ela'].map(key=>`<button type="button" class="subject-button"
           id="subject-${key}" data-action="subject" data-subject="${key}" aria-pressed="${subject===key}">${t(key)}</button>`).join('')}</div>
       </fieldset>
-      ${units.length?`<fieldset><legend>${t('topic')}</legend>
+      ${units.length?`<fieldset><legend>${t('availableUnits')} <span class="unit-count">${units.length}</span></legend>
         <div class="units count-${units.length}">
           ${units.map((item,i)=>`<button type="button" class="unit" id="${item.id}" data-action="topic" data-topic="${item.id}" aria-pressed="${item===topic}">
             ${art(item,i)}
@@ -149,17 +150,31 @@
     </section>`;
   }
 
+  // The numbered paper and on-screen preview render this exact ordered set.
   function questionList(lang, optionClass) {
-    return `<ol>${questions.map(q=>`<li>
-      <strong>${esc(q.prompt[lang])}</strong>
-      <div class="${optionClass}">${q.choices.map((item,i)=>`<span><b>${letter(i)}</b> ${esc(item[lang])}</span>`).join('')}</div>
+    return `<ol class="question-list" role="list">${questions.map((q,i)=>`<li>
+      <span class="item-number" aria-hidden="true">${pad(i+1)}</span>
+      <div class="question-body">
+        <strong class="question-prompt">${esc(q.prompt[lang])}</strong>
+        <div class="${optionClass}">${q.choices.map((item,i)=>`<span><b>${letter(i)}</b><span>${esc(item[lang])}</span></span>`).join('')}</div>
+        ${optionClass==='alternatives' && topic.subject==='math'?'<span aria-hidden="true" class="work-line"></span>':''}
+      </div>
     </li>`).join('')}</ol>`;
   }
 
   function preview() {
     return `<section class="worksheet" aria-labelledby="worksheet">
-      <p class="subject">${t('preview')}</p>
-      <h2 id="worksheet" tabindex="-1">${title()}</h2>
+      <header class="preview-header">
+        <p class="eyebrow">${t('preview')}</p>
+        <h2 id="worksheet" tabindex="-1">${esc(topic.title[locale])}</h2>
+        <p class="worksheet-meta">${gradeLabel(topic.grade)} <span aria-hidden="true">·</span> ${t(topic.subject)}</p>
+      </header>
+      <div class="practice-config">
+        <label for="practice-type"><span>${t('practiceType')}</span>
+          <select id="practice-type">${variantOptions(variants.types,type)}</select></label>
+        <label for="practice-level"><span>${t('practiceLevel')}</span>
+          <select id="practice-level">${variantOptions(variants.levels,level)}</select></label>
+      </div>
       <div class="actions">
         <div class="set"><span>${t('count',questions.length)} · ${t('set',pad(number))}</span>
           <button class="text" id="new" data-action="new">${icon('new')}${t('refresh')}</button>
@@ -169,6 +184,7 @@
           <button class="secondary" data-action="print">${icon('print')}${t('print')}</button>
         </div>
       </div>
+      <p class="worksheet-directions">${directions()}</p>
       ${questionList(locale,'sample-options')}
       <p class="sample-code">${code()}</p>
     </section>`;
@@ -182,7 +198,7 @@
         <b>${pos+1} / ${round.length}</b>
       </div>
       <div class="exercise">
-        <p class="skill">${title()}</p>
+        <p class="skill">${title()} <span class="quiz-mode">${variantMeta()}</span></p>
         <h1 id="prompt" tabindex="-1" class="${q.prompt[locale].length>24?'long':''}">${esc(q.prompt[locale])}</h1>
         <div role="group" class="choices" aria-labelledby="prompt">
           ${q.choices.map((item,i)=>`<button type="button" id="pick-${i}" data-action="pick" data-index="${i}"
@@ -233,18 +249,23 @@
     if (!topic) { $('paper').innerHTML = ''; return; }
     const lang = printEnglish ? 'en' : locale;
     const sheetHeader = (key, l) => `<div class="paperhead">
-      <div><b>Learn with Jiyu</b><span>${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
+      <div class="paper-brand"><b>Learn with Jiyu</b><span>${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
       <h1>${key?t('key','',l):esc(topic.title[l])}</h1>
-      <p>${key ? esc(topic.title[l]) : t('circle','',l)}</p>
+      <p class="paper-meta">${variantMeta(l)}</p>
+      <p class="paper-aim">${key ? esc(topic.title[l]) : directions(l)}</p>
+      ${key?'':`<div class="paper-lines"><span>${t('paperName','',l)} <i aria-hidden="true"></i></span>
+        <span>${t('paperDate','',l)} <i aria-hidden="true"></i></span></div>`}
     </div>`;
-    const foot = `<div class="paperfoot">Learn with Jiyu <span>${code()}</span></div>`;
+    const foot = l => `<div class="paperfoot"><span>${t('sheetCode','',l)}</span><b>${code()}</b></div>`;
     $('paper').innerHTML = `<section class="sheet" lang="${langTag(lang)}">
       ${sheetHeader(false,lang)}
-      ${questionList(lang,'alternatives')}${foot}</section>` +
+      ${questionList(lang,'alternatives')}${foot(lang)}</section>` +
     (printKey?`<section class="sheet key" lang="${langTag(locale)}">
       ${sheetHeader(true,locale)}
-      <ol>${questions.map(q=>`<li><strong lang="${langTag(lang)}">${letter(q.answer)}. ${esc(q.choices[q.answer][lang])}</strong>
-        <p>${esc(q.explanation[locale])}</p></li>`).join('')}</ol>${foot}</section>`:'');
+      <ol class="question-list" role="list">${questions.map((q,i)=>`<li>
+        <span class="item-number" aria-hidden="true">${pad(i+1)}</span>
+        <div class="question-body"><strong lang="${langTag(lang)}">${letter(q.answer)}. ${esc(q.choices[q.answer][lang])}</strong>
+          <p>${esc(q.explanation[locale])}</p></div></li>`).join('')}</ol>${foot(locale)}</section>`:'');
   }
 
   function modal(name, body) {
@@ -253,7 +274,7 @@
     dialog.showModal();
   }
   function printDialog() {
-    modal('choosePrint',`<p>${title()} · ${t('count',questions.length)}</p>
+    modal('choosePrint',`<p>${title()} · ${t('count',questions.length)}<br><span class="subtle">${variantMeta()}</span></p>
       <label class="checkrow"><input id="key" type="checkbox" ${printKey?'checked':''}>${t('answers')}</label>
       ${locale!=='en'?`<label class="checkrow"><input id="en-paper" type="checkbox" ${printEnglish?'checked':''}>${t('englishPrint')}</label>`:''}
       <p class="subtle">${t('printTip')}</p>
@@ -291,15 +312,15 @@
       // Only a validated, non-identifying worksheet id is passed to v3.
       location.href = 'fn1.html#' + value.toUpperCase(); return;
     }
-    const parts = /^j1-(g[0-7]-[a-z0-9-]+)-(\d{1,4})$/.exec(value);
-    const unit = parts && topics.find(item => item.id === parts[1]);
-    if (!unit || Number(parts[2]) < 1) {
+    const parsed = variants.decode(value);
+    const unit = parsed && topics.find(item => item.id === parsed.topicId);
+    if (!unit) {
       $('error').textContent = t('invalid');
       input.setAttribute('aria-invalid','true');
       input.focus();
       return;
     }
-    select(unit,Number(parts[2]));
+    select(unit,parsed.setNumber,parsed.type,parsed.level);
     dialog.close();
     render();
     enterPreview();
@@ -312,7 +333,10 @@
     $('settings').title = t('settings');
     $('settings').hidden = false;
     updateHeaderMascot();
-    $('home').setAttribute('aria-label','Learn with Jiyu · '+t('grade'));
+    $('grade-label').textContent = t('grade');
+    $('grade-control').hidden = screen!=='choose';
+    $('grade-picker').innerHTML = Array.from({length:8},(_,g)=>`<option value="${g}" ${g===grade?'selected':''}>${gradeLabel(g)}</option>`).join('');
+    $('home').setAttribute('aria-label','Learn with Jiyu');
     document.documentElement.lang = langTag(locale);
     document.title = `Learn with Jiyu | ${screen==='choose'?t('place')+' · K–7':topic.title[locale]}`;
     main.innerHTML = screen==='choose'?chooseView():screen==='practice'?practiceView():resultsView();
@@ -326,7 +350,7 @@
   function enterPreview() {
     const heading = $('worksheet');
     heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
+    heading.closest('.worksheet').scrollIntoView({block:'start'});
   }
   function leave() {
     if (screen==='practice' && (picks.length || choice!==null)) {
@@ -348,12 +372,19 @@
       render();
     } else if (name === 'mascot') {
       applyMascot(value);
-    } else if (name === 'grade') {
+    } else if (id === 'grade-picker') {
       const next = Number(value);
       if (!Number.isInteger(next) || next < 0 || next > 7 || grade === next) return;
       grade = next;
       resetTopic();
       render(id);
+    } else if (id === 'practice-type' || id === 'practice-level') {
+      if (!topic || screen!=='choose') return;
+      if (id==='practice-type' && Object.hasOwn(variants.types,value) && value!==type) {
+        select(topic,number,value,level); render(id);
+      } else if (id==='practice-level' && Object.hasOwn(variants.levels,value) && value!==level) {
+        select(topic,number,type,value); render(id);
+      }
     } else if (id === 'district') {
       district = boards.includes(value) ? value : '';
     } else if (id === 'key' || id === 'en-paper') {
