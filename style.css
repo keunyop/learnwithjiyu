@@ -75,27 +75,25 @@ select {
 }
 .greeting { padding: 1.35rem clamp(1rem, 4vw, 3.25rem); max-width: 60%; z-index: 1 }
 .greeting h1 { font-size: clamp(1.6rem, 4.75vw, 3.55rem); letter-spacing: -.048em; text-wrap: balance; line-height: 1.04; color: #103e40 }
-.place { font-size: clamp(.78rem, 1.5vw, .95rem); color: #225956; font-weight: 700; gap: .38rem; margin-bottom: .75rem }
-.place .icon { width: 1.14em }
+.place { position: relative; width: fit-content; max-width: 100%; margin-bottom: .68rem; font-size: .9rem; color: #225956 }
+.place .icon { position: absolute; left: .62rem; width: 1em; pointer-events: none }
+.place select { padding-left: 1.9rem; text-overflow: ellipsis; background-color: #f1fbfa; border-color: #b6dcda; border-radius: 1.35rem }
 .scene { position: absolute; z-index: -1; height: 100%; width: auto; right: 0; bottom: 0 }
-.chooser { margin-top: clamp(1.1rem,2.8vw,1.85rem) }
-.district {
-  display: grid;
-  grid-template-columns: 1fr minmax(19rem, 22rem);
-  align-items: center;
-  gap: .15rem 1rem;
-  margin-bottom: clamp(1.1rem, 2.8vw, 1.7rem);
+.chooser { margin-top: clamp(.85rem,2.4vw,1.5rem) }
+.school-picker {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .38rem 1rem;
+  margin-bottom: clamp(1rem,2.5vw,1.5rem);
 }
-.district label { grid-area: 1 / 1; justify-self: start; font-size: 1.08rem; font-weight: 750 }
-#district { grid-row: 1 / 3; grid-column: 2 }
-#districtNote { grid-row: 2; grid-column: 1 }
-#schools { grid-row: 1; grid-column: 1; justify-self: end; font-size: .95rem }
+.school-menu { display: flex; flex: 0 1 32rem; align-items: center; gap: .6rem; min-width: 0 }
+.school-menu label { flex: 0 0 auto; max-width: 38%; font-weight: 700; font-size: .95rem }
+#school { min-width: 0; text-overflow: ellipsis }
+#school:disabled { opacity: 1; color: var(--muted); background-color: #f7f6ef; cursor: default }
 fieldset { min-width: 0; padding: 0; border: none }
 legend { padding: 0; margin-bottom: .75rem; font-size: 1.32rem; letter-spacing: -.024em }
 fieldset + fieldset { margin-top: 1.7rem }
 .grades, .units { display: grid; gap: .82rem }
 .grades { grid-template-columns: repeat(8,1fr) }
-.grades label, .units label { position: relative; min-width: 0; display: flex }
+.grades label { position: relative; min-width: 0; display: flex }
 .grades span, .unit {
   background: var(--surface);
   border: 1.5px solid var(--line);
@@ -108,17 +106,21 @@ fieldset + fieldset { margin-top: 1.7rem }
 .grades input:checked + span { background: var(--teal); color: white; border-color: var(--teal); box-shadow: 0 3px 0 var(--dark) }
 .units { grid-template-columns: repeat(3,minmax(0,1fr)) }
 .units.count-2 { grid-template-columns: repeat(2,minmax(0,1fr)) }
-.units.count-4 { grid-template-columns: repeat(4,minmax(0,1fr)) }
-.unit { position: relative; display: flex; gap: .8rem; padding: 1rem 1rem 1.1rem; min-height: 8rem }
+.units.count-1 { grid-template-columns: minmax(0,25rem) }
+.unit { position: relative; display: flex; justify-content: flex-start; align-items: flex-start; text-align: start;
+  gap: .8rem; padding: 1rem 2.45rem 1.05rem 1rem; min-height: 6rem }
+.subjects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem }
+.subject-button { min-height: 3rem; border: 1.5px solid var(--line); border-radius: .8rem; background: white; padding: .4rem .6rem }
+.subject-button[aria-pressed=true] { color: white; background: var(--teal); border-color: var(--teal) }
 .tool { width: 2.5rem; height: 2.5rem; flex-shrink: 0 }
 .description { display: flex; flex-direction: column; align-items: flex-start; gap: .32rem }
 .description strong { font-size: 1.13rem; line-height: 1.2; letter-spacing: -.018em }
 .subject { color: var(--muted); font-size: .87rem; font-weight: 700; padding-right: 1.3rem }
-.example { color: #375657; font-size: 1rem; line-height: 1.24; margin-top: .15rem }
+.example { font-weight: 500; overflow-wrap: anywhere; color: #375657; font-size: 1rem; line-height: 1.24; margin-top: .15rem }
 .tick { position: absolute; top: .84rem; right: .84rem; width: 1.32rem; height: 1.32rem; border-radius: 50%; background: #fff; border: 1.5px solid #a5b7af; display: grid; place-items:center; color: transparent }
 .tick .icon { width: 1rem; height: 1rem; stroke-width: 3 }
-input:checked + .unit, .option[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--teal), 0 2px 0 #c7e2d6; border-color: var(--teal); background: var(--mint) }
-input:checked + .unit .tick { color: white; background: var(--teal); border-color: var(--teal) }
+.unit[aria-pressed=true], .option[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--teal), 0 2px 0 #c7e2d6; border-color: var(--teal); background: var(--mint) }
+.unit[aria-pressed=true] .tick { color: white; background: var(--teal); border-color: var(--teal) }
 .actions { justify-content: space-between; gap: 1rem; margin-top: 1.7rem; flex-wrap: wrap }
 .set { gap: 1rem; flex-wrap: wrap; color: var(--muted); font-weight: 600 }
 .buttons { gap: .8rem }
@@ -132,7 +134,7 @@ footer .text, .after .text { color: #3d5e5f }
 footer:empty { display: none }
 @media(hover:hover) {
   .text:hover { text-decoration: underline }
-  .grades label:hover input:not(:checked) + span, .units label:hover input:not(:checked) + span, .secondary:hover, .option:not([disabled]):hover, .close:hover { background-color: #eff9f1; border-color: var(--teal) }
+  .grades label:hover input:not(:checked) + span, .unit[aria-pressed=false]:hover, .subject-button[aria-pressed=false]:hover, .secondary:hover, .option:not([disabled]):hover, .close:hover { background-color: #eff9f1; border-color: var(--teal) }
   .primary:hover:not(:disabled) { background: var(--dark) }
 }
 button:not(:disabled):active { transform: translateY(2px); box-shadow: none }
@@ -190,20 +192,24 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
 #error { color: #9d3426; margin: 0 }
 .legacy { display: block; margin-top: 1.25rem; border-top: 1px solid var(--line); padding-top: 1rem; font-size: .95rem; min-height: 44px }
 .subtle { font-size: .95rem; color: var(--muted) }
-#schools:not([hidden]) { display: block; padding-block: .3rem; margin-block: -.3rem }
 #source { display: block; padding-block: .58rem }
 #paper { display: none }
 
-@media (max-width: 54rem) {
-  .district { grid-template-columns: 1fr auto; gap: .38rem .5rem }
-  #district { grid-area: 2 / 1 / 3 / -1 }
-  #districtNote { grid-area: 3 / 1 / 4 / -1; font-size: .88rem }
-  #schools { grid-area: 1 / 2; font-size: .9rem }
+.worksheet {
+  background: white; margin-top: 1.6rem; border: 1.5px solid var(--line);
+  border-radius: 1.25rem; padding: clamp(1rem, 3vw, 2rem); box-shadow: 0 2px 0 #dce5de;
 }
+#worksheet { font-size: clamp(1.3rem,3vw,1.85rem); margin-top: .35rem; text-wrap: balance; scroll-margin-top: 1rem }
+.worksheet .actions { margin-top: .9rem }
+.worksheet ol { margin-top: 1.15rem; padding-inline-start: 1.6rem }
+.worksheet li { border-top: 1px solid var(--line); padding: .8rem .15rem }
+.worksheet li::marker { color: var(--teal); font-weight: 800 }
+.sample-options { display: flex; flex-wrap: wrap; gap: .25rem 1.35rem; margin-top: .4rem; color: var(--muted); overflow-wrap: anywhere }
+.sample-options b { color: var(--teal); margin-inline-end: .17em }
+.sample-code { margin-top: .35rem; font-size: .85rem; color: var(--muted) }
 @media (min-width: 46rem) and (max-width: 58rem) {
-  .count-4 .unit { flex-direction: column }
   .units { gap: .6rem }
-  .unit { padding-inline: .7rem; gap: .6rem }
+  .unit { padding-left: .7rem; gap: .6rem }
   .description strong { font-size: 1.04rem }
   .tool { width: 2.2rem; height: 2.2rem }
 }
@@ -211,14 +217,17 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
   .wrap { width: calc(100% - 2rem) }
   .bar { min-height: 4.1rem }
   .hero { min-height: 8rem; border-radius: 1.1rem }
-  .greeting { padding: 1.3rem; max-width: 65% }
+  .greeting { padding: 1.1rem 1.3rem; max-width: 68% }
+  .school-menu { flex-basis: 100% }
+  #regionNote { font-size: .86rem }
+  .subject-button { min-height: 2.85rem }
   .scene { height: 100%; right: -5% }
   .greeting h1 { font-size: clamp(1.8rem, 6.1vw, 2.7rem) }
   fieldset + fieldset { margin-top: 1.15rem }
   legend { margin-bottom: .58rem; font-size: 1.18rem }
   .grades { gap: .45rem }
   .grades span { border-radius: .8rem; min-height: 2.95rem; font-size: 1.22rem }
-  .units, .units.count-4, .units.count-2 { gap: .6rem; grid-template-columns: 1fr }
+  .units, .units.count-1, .units.count-2 { gap: .6rem; grid-template-columns: 1fr }
   .unit { border-radius: .95rem; padding: .85rem 2.95rem .85rem .95rem; align-items: center; min-height: 4.8rem }
   .tick { top: 50%; transform: translateY(-50%); right: .92rem }
   .tool { width: 2.25rem; height: 2.25rem }
@@ -242,14 +251,20 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
   .cheer .buttons button { width: 100% }
 }
 @media (max-width: 34rem) {
+  .school-menu { flex-direction: column; align-items: stretch; gap: .25rem }
+  .school-menu label { max-width: none }
   .scene { right: calc(25% - 9rem) }
   .hero { min-height: 7.5rem }
   .hero::before { content: ""; inset: 0; position: absolute; background: linear-gradient(90deg,#d4f2f3 0 29%, transparent 56%) }
-  .greeting { padding: 1.15rem .95rem; max-width: 65% }
+  .greeting { padding: .76rem .95rem; max-width: 70% }
   .greeting h1 { font-size: clamp(1.45rem, 7vw, 2.3rem) }
-  .place { font-size: .78rem; margin-bottom: .55rem; gap: .26rem }
+  .place { font-size: .79rem; margin-bottom: .48rem }
+  .place select { padding-inline: 1.55rem 1.45rem; background-position: right .45rem center }
+  .place .icon { left: .43rem }
   .grades { gap: .34rem }
   .grades span { min-height: 2.85rem; font-size: 1.15rem; border-radius: .72rem }
+  .place select { font-size: 1rem }
+  #school { font-size: 1rem }
   .locale select { font-size: 1rem; padding-inline: .65rem 1.65rem; background-position: right .62rem center }
   .locale svg { display: none }
   .unit { min-height: 4.25rem; padding-block: .66rem }
@@ -261,7 +276,7 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
   .wrap { width: calc(100% - 1.5rem) }
   .brand { font-size: 1.04rem }
   .brand img { width: 1.85rem }
-  .greeting { padding: 1.1rem .65rem }
+  .greeting { padding-inline: .65rem }
   .place { font-size: .75rem }
   .grades { grid-template-columns: repeat(4,1fr); gap: .55rem }
   .tool { width: 1.8rem; height: 1.8rem }
@@ -274,7 +289,7 @@ input[type=checkbox] { width: 1.3rem; height: 1.3rem; margin: 0; flex-shrink: 0;
   .feedback img { display: none }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
-@media (forced-colors: active) { input:checked + span, .option[aria-pressed=true] { border: 3px solid Highlight } }
+@media (forced-colors: active) { input:checked + span, button[aria-pressed=true] { border: 3px solid Highlight } }
 
 @page { size: letter portrait; margin: .52in .62in }
 @media print {

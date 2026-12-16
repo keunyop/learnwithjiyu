@@ -4,9 +4,9 @@ Short online practice and printable worksheets for Metro Vancouver families, fro
 
 ## Start
 
-Open `index.html` with the adjacent files intact or serve the folder with any static host. For a clean production directory, run `node build.mjs` and serve **dist/**. The build copies only the eight runtime assets; it does not register a domain, enable a payment processor or deploy anything. JavaScript is required.
+Open `index.html` with the adjacent files intact or serve the folder with any static host. For a clean production directory, run `node build.mjs` and serve **dist/**. The build copies only the nine runtime assets; it does not register a domain, enable a payment processor or deploy anything. JavaScript is required.
 
-- Choose a grade, then match a skill to a recent homework example. Grade 3 is an editable starting point, not a recommendation.
+- Choose a grade and subject, then match a skill to a recent homework example. Grade 3 is an editable starting point, not a recommendation. The complete worksheet appears before printing or starting online practice.
 - **Start practice** gives six questions, one at a time. Choose an answer, check it, and read an explanation. At the end, review the whole round, retry just the missed items, or try another set.
 - Switch between English, Korean, Japanese and Simplified Chinese without losing an answer. English words and sentences being studied remain in English.
 - **Print / PDF** uses the device’s print dialog. Use Letter paper, one-sided, and disable browser headers and footers. The separate answer key is optional. In a non-English interface, the worksheet can be printed in English with explanations in the selected language. From results, printing always uses the original six-question sheet, not a score or a retry subset.
@@ -17,7 +17,9 @@ Open `index.html` with the adjacent files intact or serve the folder with any st
 
 See [CONTENT.md](CONTENT.md) for all 25 topics and links to the BC curriculum. This is a selection of practice skills, not an official school service, a full course or a prediction of what a particular classroom is learning. Sets are generated locally from deterministic templates and original item banks, not by a live AI service.
 
-The optional **School district** choice above the grades on the home page links to the [provincial school directory](https://studentsuccess.gov.bc.ca/schools/in-school-district/041). Leave **All Metro Vancouver** selected to skip it. Your choice lasts only on this page and does not change or appear on the worksheet. Official directory and curriculum links leave the site only when selected. District IDs follow the [BC school districts map](https://www2.gov.bc.ca/assets/gov/data/geographic/land-use/administrative-boundaries/school-district-boundaries/map_-_wall_-_school_districts.pdf) and [francophone board directory](https://studentsuccess.gov.bc.ca/schools/in-school-district/093).
+School district (in the banner) and school are optional. The local list is generated from the [BC Schools – K-12 with Francophone Indicators data](https://catalogue.data.gov.bc.ca/dataset/bc-schools-k-12-with-francophone-indicators), July 2026. It includes selected standard public elementary and middle-grade schools in 12 supported districts, with Metro Vancouver locations only for province-wide SD93. It excludes private schools, online and special programs, and is not a complete school registry. Refresh by downloading the current official CSV and running `python3 build-schools.py /path/to/schools.csv`, then reviewing the result. Only public school names and government IDs are bundled, not addresses or contact details. Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc).
+
+BC public schools share [provincial learning standards](https://www.curriculum.gov.bc.ca/curriculum/overview) but teachers can sequence topics differently. Your district and school selections last only in this page, never appear in worksheet codes or prints, and do not change the worksheets or infer classroom progress.
 
 No student account, typed school name, photo, ad, analytics SDK, local-storage record or payment is needed. Responses live only in the page’s memory. Refreshing clears them. Like any web host, a deployment platform may keep its own request logs; hosting privacy and publication decisions are separate from the app.
 

@@ -49,15 +49,18 @@
     return `<svg aria-hidden="true" class="tool" viewBox="0 0 44 44" fill="none" stroke="#203a3c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${icons[name]}</svg>`;
   }
 
-  let topic = topics.find(x => x.grade === 3) || topics[0], number = 1;
-  let screen = 'choose', questions = topic.questions, round = [], pos = 0, picks = [];
-  let choice = null, checked = false, district = '', printKey = true, printEnglish = false;
+  let grade = 3, subject = '', topic = null, number = 1;
+  let screen = 'choose', questions = [], round = [], pos = 0, picks = [];
+  let choice = null, checked = false, district = '', school = '', printKey = true, printEnglish = false;
+  const schoolOptions = () => window.JIYU_SCHOOLS['0'+district.slice(-2)] || [];
   const code = () => `J1-${topic.id.toUpperCase()}-${pad(number)}`;
   const nextSet = () => number === 9999 ? 1 : number + 1;
   const missed = () => round.filter((q, index) => q.answer !== picks[index]);
   const title = () => `${gradeLabel(topic.grade)} · ${esc(topic.title[locale])}`;
   function select(unit, set = 1) {
     topic = unit;
+    grade = unit.grade;
+    subject = unit.subject;
     number = set;
     questions = makeSet(topic.id, number);
     clearRound();
@@ -70,6 +73,12 @@
     checked = false;
     screen = 'choose';
   }
+  function resetTopic() {
+    topic = null;
+    questions = [];
+    number = 1;
+    clearRound();
+  }
   function start(items = questions) {
     clearRound();
     round = items;
@@ -77,43 +86,67 @@
     render('prompt', true);
   }
 
+  function schoolMenu() {
+    const items = schoolOptions();
+    return `<label for="school">${t('school')}</label>
+      <select id="school" aria-describedby="regionNote" ${district?'':'disabled'}>
+        <option value="">${t(district?'anySchool':'districtFirst')}</option>
+        ${items.map(([id,name])=>`<option value="${id}" ${school===id?'selected':''}>${esc(name)}</option>`).join('')}
+      </select>`;
+  }
+
   function chooseView() {
-    const units = topics.filter(item => item.grade === topic.grade);
+    const units = topics.filter(item => item.grade === grade && item.subject === subject);
     return `<section class="hero">
       <div class="greeting">
-        <p class="place">${icon('pin')}${t('place')}</p>
+        <label class="place" for="district">${icon('pin')}<span class="sr">${t('district')}</span>
+          <select id="district" aria-describedby="regionNote">
+            <option value="">${t('place')}</option>
+            ${boards.map(d=>`<option ${district===d?'selected':''}>${d}</option>`).join('')}
+          </select>
+        </label>
         <h1 id="headline" tabindex="-1">${t('hero').replace('|','<br>')}</h1>
       </div>
       <img class="scene" src="coast.svg" alt="${t('friend')}" width="720" height="290">
     </section>
     <section class="chooser">
-      <div class="district">
-        <label for="district">${t('district')}</label>
-        <select id="district" aria-describedby="districtNote">
-          <option value="">${t('allDistricts')}</option>
-          ${boards.map(d=>`<option ${district===d?'selected':''}>${d}</option>`).join('')}
-        </select>
-        <p id="districtNote" class="subtle">${t('region')}</p>
-        <a id="schools" hidden rel="noreferrer" target="_blank"></a>
+      <div class="school-picker">
+        <div class="school-menu" id="school-menu">${schoolMenu()}</div>
+        <p id="regionNote" class="subtle">${t('region')}</p>
       </div>
       <fieldset><legend>${t('grade')}</legend><div class="grades">
         ${Array.from({length:8},(_,g)=>`<label>
-          <input type="radio" id="grade-${g}" name="grade" value="${g}" aria-label="${gradeLabel(g)}" ${topic.grade===g?'checked':''}>
+          <input type="radio" id="grade-${g}" name="grade" value="${g}" aria-label="${gradeLabel(g)}" ${grade===g?'checked':''}>
           <span>${g||'K'}</span></label>`).join('')}
       </div></fieldset>
-      <fieldset><legend>${t('topic')}</legend>
-        <div class="units count-${units.length}">
-          ${units.map((item,i)=>`<label>
-            <input type="radio" id="${item.id}" name="skill" value="${item.id}" ${item===topic?'checked':''}>
-            <span class="unit">
-              ${art(item,i)}
-              <span class="description"><span class="subject">${t(item.subject)}</span>
-              <strong>${esc(item.title[locale])}</strong><span class="example">${esc(item.example[locale])}</span></span>
-              <span class="tick">${icon('check')}</span>
-            </span>
-          </label>`).join('')}
-        </div>
+      <fieldset><legend>${t('chooseSubject')}</legend>
+        <div class="subjects">${['math','ela'].map(key=>`<button type="button" class="subject-button"
+          id="subject-${key}" data-action="subject" data-subject="${key}" aria-pressed="${subject===key}">${t(key)}</button>`).join('')}</div>
       </fieldset>
+      ${units.length?`<fieldset><legend>${t('topic')}</legend>
+        <div class="units count-${units.length}">
+          ${units.map((item,i)=>`<button type="button" class="unit" id="${item.id}" data-action="topic" data-topic="${item.id}" aria-pressed="${item===topic}">
+            ${art(item,i)}
+            <span class="description"><strong>${esc(item.title[locale])}</strong><span class="example">${esc(item.example[locale])}</span></span>
+            <span class="tick">${icon('check')}</span>
+          </button>`).join('')}
+        </div>
+      </fieldset>`:''}
+      ${topic?preview():''}
+    </section>`;
+  }
+
+  function questionList(lang, optionClass) {
+    return `<ol>${questions.map(q=>`<li>
+      <strong>${esc(q.prompt[lang])}</strong>
+      <div class="${optionClass}">${q.choices.map((item,i)=>`<span><b>${letter(i)}</b> ${esc(item[lang])}</span>`).join('')}</div>
+    </li>`).join('')}</ol>`;
+  }
+
+  function preview() {
+    return `<section class="worksheet" aria-labelledby="worksheet">
+      <p class="subject">${t('preview')}</p>
+      <h2 id="worksheet" tabindex="-1">${title()}</h2>
       <div class="actions">
         <div class="set"><span>${t('count',questions.length)} · ${t('set',pad(number))}</span>
           <button class="text" id="new" data-action="new">${icon('new')}${t('refresh')}</button>
@@ -123,6 +156,8 @@
           <button class="secondary" data-action="print">${icon('print')}${t('print')}</button>
         </div>
       </div>
+      ${questionList(locale,'sample-options')}
+      <p class="sample-code">${code()}</p>
     </section>`;
   }
 
@@ -182,6 +217,7 @@
 
   // Print only fresh, unanswered content, never a captured quiz screen.
   function paper() {
+    if (!topic) { $('paper').innerHTML = ''; return; }
     const lang = printEnglish ? 'en' : locale;
     const sheetHeader = (key, l) => `<div class="paperhead">
       <div><b>Learn with Jiyu</b><span>${gradeLabel(topic.grade,l)} · ${t(topic.subject,'',l)}</span></div>
@@ -191,10 +227,7 @@
     const foot = `<div class="paperfoot">Learn with Jiyu <span>${code()}</span></div>`;
     $('paper').innerHTML = `<section class="sheet" lang="${langTag(lang)}">
       ${sheetHeader(false,lang)}
-      <ol>${questions.map(q=>`<li>
-        <strong>${esc(q.prompt[lang])}</strong>
-        <div class="alternatives">${q.choices.map((item,i)=>`<span><b>${letter(i)}</b> ${esc(item[lang])}</span>`).join('')}</div>
-      </li>`).join('')}</ol>${foot}</section>` +
+      ${questionList(lang,'alternatives')}${foot}</section>` +
     (printKey?`<section class="sheet key" lang="${langTag(locale)}">
       ${sheetHeader(true,locale)}
       <ol>${questions.map(q=>`<li><strong lang="${langTag(lang)}">${letter(q.answer)}. ${esc(q.choices[q.answer][lang])}</strong>
@@ -216,29 +249,19 @@
   function reopenDialog() {
     modal('reopen', `<form id="reopen" autocomplete="off">
        <label for="read-code">${t('code')}</label>
-       <input id="read-code" placeholder="${code()}" autofocus spellcheck="false" maxlength="42" autocapitalize="characters" aria-describedby="error">
+       <input id="read-code" placeholder="${topic?code():'J1-G5-FRACTIONS-01'}" autofocus spellcheck="false" maxlength="42" autocapitalize="characters" aria-describedby="error">
        <p id="error" role="alert"></p>
        <button type="submit" class="primary">${t('open')}</button>
      </form><a class="legacy" href="fn1.html">${t('older')}</a>`);
   }
   function parentsDialog() {
     modal('parents',`<h3>${t('unit')}</h3><p>${t('about')}</p>
-      <a id="source" href="${esc(topic.source)}" rel="noreferrer" target="_blank">${t('bc')} · ${gradeLabel(topic.grade)} · ${t(topic.subject)}</a>
+      <p>${t('curriculumShared')}</p>
+      <a id="source" href="${topic?esc(topic.source):'https://www.curriculum.gov.bc.ca/curriculum/overview'}" rel="noreferrer" target="_blank">${t('bc')}${topic?' · '+gradeLabel(topic.grade)+' · '+t(topic.subject):''}</a>
+      <p class="subtle">${t('schoolScope')}</p>
+      <p class="subtle">Contains information licensed under the <a href="https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc" rel="noreferrer" target="_blank">Open Government Licence – British Columbia</a>.</p>
       <p class="subtle">${t('private')}</p>
       <a class="legacy" href="fn1.html">${t('older')}</a>`);
-  }
-  function updateDirectory() {
-    const directory = $('schools');
-    directory.hidden = !district;
-    if (district) {
-      // District is an allowlisted public board, never a typed name.
-      directory.href = 'https://studentsuccess.gov.bc.ca/schools/in-school-district/0'+district.slice(-2);
-      directory.textContent = t('schools');
-      directory.setAttribute('aria-label', t('schools')+' · '+district);
-    } else {
-      directory.removeAttribute('href');
-      directory.removeAttribute('aria-label');
-    }
   }
   dialog.addEventListener('submit', e=>{
     e.preventDefault();
@@ -257,7 +280,8 @@
     }
     select(unit,Number(parts[2]));
     dialog.close();
-    render('start');
+    render();
+    enterPreview();
     $('notice').textContent = title()+' · '+t('set',number);
   });
   function render(focusId, scrollTop=false) {
@@ -267,13 +291,17 @@
     document.documentElement.lang = langTag(locale);
     document.title = `Learn with Jiyu | ${screen==='choose'?t('place')+' · K–7':topic.title[locale]}`;
     main.innerHTML = screen==='choose'?chooseView():screen==='practice'?practiceView():resultsView();
-    if (screen==='choose') updateDirectory();
     footer.innerHTML = screen==='choose'?`
       <button class="text" data-action="reopen">${icon('paper')}${t('reopen')}</button>
       <button class="text" data-action="parents">${icon('info')}${t('parents')}</button>`:'';
     paper();
     if (focusId) $(focusId)?.focus({ preventScroll: scrollTop });
     if (scrollTop) window.scrollTo(0,0);
+  }
+  function enterPreview() {
+    const heading = $('worksheet');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
   }
   function leave() {
     if (screen==='practice' && (picks.length || choice!==null)) {
@@ -294,14 +322,20 @@
       locale = value;
       render();
     } else if (name === 'grade') {
-      select(topics.find(x=>x.grade===Number(value)));
-      render(id);
-    } else if (name === 'skill') {
-      select(topics.find(x=>x.id===value));
+      const next = Number(value);
+      if (!Number.isInteger(next) || next < 0 || next > 7 || grade === next) return;
+      grade = next;
+      resetTopic();
       render(id);
     } else if (id === 'district') {
-      district = boards.includes(value) ? value : '';
-      updateDirectory();
+      const board = boards.includes(value) ? value : '';
+      if (district !== board) {
+        district = board;
+        school = '';
+        $('school-menu').innerHTML = schoolMenu();
+      }
+    } else if (id === 'school') {
+      school = schoolOptions().some(([id])=>id===value) ? value : '';
     } else if (id === 'key' || id === 'en-paper') {
       if (id==='key') printKey=event.target.checked;
       else printEnglish=event.target.checked;
@@ -314,6 +348,19 @@
     switch(button.dataset.action) {
       case 'close': dialog.close(); break;
       case 'parents': parentsDialog(); break;
+      case 'subject':
+        if (!['math','ela'].includes(button.dataset.subject) || subject===button.dataset.subject) break;
+        subject = button.dataset.subject;
+        resetTopic();
+        render(button.id);
+        break;
+      case 'topic': {
+        const unit = topics.find(item => item.id === button.dataset.topic && item.grade === grade && item.subject === subject);
+        if (!unit) break;
+        if (unit!==topic) { select(unit); render(); }
+        enterPreview();
+        break;
+      }
       case 'reopen': reopenDialog(); break;
       case 'print': printDialog(); break;
       case 'sendPrint':
