@@ -5,10 +5,13 @@
   // Nothing about the person practising is put into the code or the URL.
   const $ = id => document.getElementById(id);
   const main = $('main'), dialog = $('dialog'), footer = $('footer');
+  const fractionExample = $('fraction-example');
+  if (fractionExample && location.protocol==='file:') fractionExample.pathname += 'index.html';
   const topics = window.JIYU_CONTENT, variants = window.JIYU_WORKSHEETS;
   const languages = ['en', 'ko', 'ja', 'zh'];
   const preferred = (navigator.language || 'en').split('-')[0];
-  let locale = languages.includes(preferred) ? preferred : 'en';
+  const defaultLocale = languages.includes(preferred) ? preferred : 'en';
+  let locale = defaultLocale;
   const langTag = lang => ({ en: 'en-CA', ko: 'ko', ja: 'ja', zh: 'zh-Hans' })[lang];
   const t = (name, value = '', lang = locale) =>
     window.JIYU_LABELS[name][languages.indexOf(lang)].replace('%', String(value));
@@ -503,6 +506,13 @@
       <p class="subtle">${t('private')}</p>
       <a class="legacy" href="fn1.html">${t('older')}</a>`);
   }
+  function selectCode(value) {
+    const parsed = variants.decode(value);
+    const unit = parsed && topics.find(item => item.id === parsed.topicId);
+    if (!unit) return false;
+    select(unit,parsed.setNumber,parsed.type,parsed.level);
+    return true;
+  }
   dialog.addEventListener('submit', e=>{
     e.preventDefault();
     const input = $('read-code'), value = input.value.trim().toLowerCase();
@@ -510,15 +520,12 @@
       // Only a validated, non-identifying worksheet id is passed to v3.
       location.href = 'fn1.html#' + value.toUpperCase(); return;
     }
-    const parsed = variants.decode(value);
-    const unit = parsed && topics.find(item => item.id === parsed.topicId);
-    if (!unit) {
+    if (!selectCode(value)) {
       $('error').textContent = t('invalid');
       input.setAttribute('aria-invalid','true');
       input.focus();
       return;
     }
-    select(unit,parsed.setNumber,parsed.type,parsed.level);
     dialog.close();
     render();
     enterPreview();
@@ -541,6 +548,11 @@
     footer.innerHTML = screen==='choose'?`
       <button class="text" data-action="reopen">${icon('paper')}${t('reopen')}</button>
       <button class="text" data-action="parents">${icon('info')}${t('parents')}</button>`:'';
+    if (screen==='choose' && fractionExample) {
+      fractionExample.textContent = t('fractionExample');
+      fractionExample.hash = locale===defaultLocale ? '' : locale;
+      footer.insertBefore(fractionExample,footer.lastElementChild);
+    }
     paper();
     if (focusId) $(focusId)?.focus({ preventScroll: scrollTop });
     if (scrollTop) window.scrollTo(0,0);
@@ -656,5 +668,17 @@
     }
   });
 
-  render();
+  // The sample links carry just a fixed recipe, action and UI language.
+  // Consume the fragment once so changing topics cannot leave a stale worksheet URL.
+  const sample = /^#(J3-G5-FRACTIONS-S-01)\/(solve|print)\/(en|ko|ja|zh)$/.exec(location.hash);
+  if (sample && selectCode(sample[1])) {
+    locale = sample[3];
+    if (location.protocol !== 'file:') history.replaceState(null,'',location.pathname + location.search);
+    if (sample[2] === 'solve') start();
+    else {
+      render();
+      enterPreview();
+      printDialog();
+    }
+  } else render();
 })();

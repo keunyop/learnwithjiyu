@@ -135,6 +135,10 @@ fieldset + fieldset { margin-top: 1.7rem }
 footer, .after { border-top: 1px solid var(--line); margin-top: 1.8rem; padding: .9rem 0 1.5rem; gap: 1rem; flex-wrap: wrap; justify-content: space-between }
 footer .text, .after .text { color: #3d5e5f }
 footer:empty { display: none }
+#fraction-example { display: inline-flex; align-items: center; min-height: 44px; text-align: center }
+@media (max-width: 46rem) {
+  #fraction-example { order: 1; flex-basis: 100%; justify-content: center }
+}
 @media(hover:hover) {
   .text:hover { text-decoration: underline }
   .settings-button:hover, .mascot-card:hover { border-color: var(--teal); background: #eff9f1 }

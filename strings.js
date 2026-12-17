@@ -73,6 +73,7 @@ window.JIYU_LABELS = {
   again: ['Try again', '다시 풀기', 'もう一度', '再练一次'],
   recap: ['Answers & explanations', '정답과 풀이', '解答と解説', '答案与解析'],
   yours: ['Your choice: %', '내가 고른 답: %', 'あなたの答え：%', '你的答案：%'],
+  fractionExample: ['Grade 5 example · Equivalent fractions', '5학년 예시 · 크기가 같은 분수', '5年生の例題 · 大きさの等しい分数', '五年级例题 · 相等的分数'],
   parents: ['For families', '보호자 안내', '保護者の方へ', '家长指南'],
   about: ['Independent practice for K–7 in Metro Vancouver. Choose the example closest to current classwork. We don’t know your class’s schedule or cover every unit.', '메트로 밴쿠버 유치원~7학년용 보충 학습지입니다. 최근 수업에 가까운 예시를 골라 주세요. 실제 반별 진도는 알 수 없고 모든 단원을 다루지는 않습니다.', 'メトロバンクーバーの幼稚園から7年生向けの自主学習用です。授業に近い例を選んでください。各クラスの進度は把握しておらず、全単元には対応していません。', '适用于大温哥华地区幼儿园至七年级的课外练习。请选择与近期课堂内容相近的示例。我们不了解各班进度，也未涵盖所有单元。'],
   private: ['No account. Answers stay on this page and clear when you reload. Keep the printed code to reopen the same questions.', '가입할 필요가 없어요. 답은 이 화면에서만 쓰고 새로고침하면 사라집니다. 같은 문제를 다시 열려면 인쇄된 코드를 보관하세요.', '登録は不要です。回答はこの画面のみで扱い、再読み込みで消えます。印刷したコードで同じ問題を開けます。', '无需注册。答案只在当前页面使用，刷新即清除。保留纸上的代码即可重新打开相同题目。'],
